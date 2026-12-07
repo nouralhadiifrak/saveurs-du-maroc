@@ -280,7 +280,7 @@ if(!S||S.v!==1)S=seed();
 if(S.settings.footer==='Merci de votre visite ! Une invitation au voyage…')S.settings.footer='Merci de votre visite !';
 if((S.menuV||0)<3){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=3}
 if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la République';S.settings.addr2='30900 Nîmes';if(!S.settings.phone)S.settings.phone='07 54 09 65 67'}
-const save=(fromSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!fromSync&&typeof scheduleSync==='function')scheduleSync()};
+const save=(fromSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.error(e);setTimeout(()=>toast('⚠ Mémoire de la tablette pleine : connectez-vous à Internet pour libérer de la place'),0)}if(!fromSync&&typeof scheduleSync==='function')scheduleSync()};
 
 /* ---------- État de l'écran ---------- */
 let user=(()=>{try{const x=JSON.parse(localStorage.getItem('sdm-session'));return x&&Date.now()-x.at<12*3600e3?{role:x.role}:null}catch(e){return null}})(),view='caisse',cat=null,curId=null,cartOpen=false,defType='place',pin='';
@@ -489,7 +489,7 @@ function vCuisine(){
 }
 function vTickets(){
  const list=S.orders.filter(o=>o.status==='paid'||o.status==='cancelled').sort((a,b)=>b.num-a.num).slice(0,300);
- return `<div class="pagew"><div class="row"><div><h2 class="ttl">Tickets</h2><p class="muted">Les tickets ne peuvent pas être modifiés ni supprimés. Le patron peut les annuler avec un motif, avant la clôture Z.</p></div></div>
+ return `<div class="pagew"><div class="row"><div><h2 class="ttl">Tickets</h2><p class="muted">Les tickets ne peuvent pas être modifiés ni supprimés.${SY.linked?' La tablette garde '+KEEP_DAYS+' jours de tickets clôturés ; les plus anciens restent enregistrés en ligne.':''} Le patron peut les annuler avec un motif, avant la clôture Z.</p></div></div>
  ${list.length?`<div class="box"><table class="list stack"><thead><tr><th>N°</th><th>Date</th><th>Commande</th><th>Paiement</th><th class="num">Total</th><th>Statut</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td><b>${o.num}</b></td><td>${fdate(o.paidAt)}</td><td>${esc(olabel(o))}</td><td>${[...new Set(o.payments.map(p=>ML[p.m]))].join(' + ')}</td><td class="num"><b>${eur(o.totals.total)}</b></td><td>${o.status==='cancelled'?`<span class="tag x">Annulé</span>`:o.zId?'<span class="tag">Clôturé</span>':'<span class="tag">Payé</span>'}</td><td><div class="ac"><button class="btn small ghost" data-act="tview" data-v="${o.id}">Voir</button>${o.status==='paid'&&!o.zId?`<button class="btn small ghost" data-act="tcancel" data-v="${o.id}">Annuler</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun ticket pour l’instant.</p>'}</div>`;
 }
 function reportView(st){
@@ -701,10 +701,26 @@ async function syncNow(){
  if(!sb||!sess||!SY.linked||syncing)return paintSync();
  if(!navigator.onLine){SY.pending=countPending();return paintSync()}
  syncing=true;paintSync();
- try{syncErr='';await push();const ch=await pull(false);SY.last=Date.now();
+ try{syncErr='';await push();const ch=await pull(false);SY.last=Date.now();prune();
   if(ch&&user&&$('#modal').hidden&&view!=='reglages')render()}
  catch(e){syncErr=netErr(e)?'':(e.message||String(e));console.warn('synchro',e)}
  syncing=false;SY.pending=countPending();saveSY();paintSync();
+}
+/* Ménage : retire de la tablette les tickets déjà clôturés (Z), déjà enregistrés en ligne
+   et vieux de plus de 30 jours. Ils restent dans Supabase. Rien n'est retiré tant que la caisse n'est pas en ligne. */
+const KEEP_DAYS=30;
+function prune(){
+ if(!SY.linked||Date.now()-(SY.pruned||0)<6*3600e3)return;
+ const lim=Date.now()-KEEP_DAYS*864e5,ho=SY.h.orders||{},hk=SY.h.kitchen||{},dO=ST.find(d=>d.k==='orders'),dK=ST.find(d=>d.k==='kitchen');
+ const oldO=S.orders.filter(o=>o.status!=='open'&&(o.zId||o.status==='void')&&(o.paidAt||o.voidAt||o.createdAt)<lim&&ho[o.id]===rowHash(dO,o));
+ const oldK=S.kitchen.filter(k=>k.status==='done'&&k.at<Date.now()-2*864e5&&hk[k.id]===rowHash(dK,k));
+ if(oldO.length||oldK.length){
+  const so=new Set(oldO.map(o=>o.id)),sk=new Set(oldK.map(k=>k.id));
+  S.orders=S.orders.filter(o=>!so.has(o.id));S.kitchen=S.kitchen.filter(k=>!sk.has(k.id));
+  so.forEach(id=>delete ho[id]);sk.forEach(id=>delete hk[id]);
+  save(true);console.info('ménage',oldO.length,'tickets',oldK.length,'bons cuisine');
+ }
+ SY.pruned=Date.now();saveSY();
 }
 function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,1500)}
 async function link(){
@@ -747,6 +763,7 @@ if(sb){
  addEventListener('online',syncNow);addEventListener('offline',paintSync);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 }
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/caisse/sw.js',{scope:'/caisse/'}).catch(()=>{});
 
 /* ---------- Ventes de démonstration ---------- */
