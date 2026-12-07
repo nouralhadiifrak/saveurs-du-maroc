@@ -52,18 +52,32 @@ nav{display:flex;gap:4px;flex:1;overflow-x:auto}
 .who{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
 main{height:calc(100vh - 64px);height:calc(100dvh - 64px)}
 
-.pos{display:grid;grid-template-columns:180px minmax(0,1fr) 380px;height:100%}
-.cats{background:var(--g2);padding:10px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
-.cat{min-height:52px;text-align:left;padding:8px 14px;border-radius:12px;color:#dbe7df;font-weight:500;line-height:1.2}
-.cat.on{background:var(--gold);color:#2a1d00;font-weight:700}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.ctile{position:relative;height:150px;border-radius:20px;overflow:hidden;color:#fff;text-align:left;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.ctile:active{transform:scale(.97)}
+.ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ctile::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 62%)}
+.ctile>span{position:relative;z-index:1}
+.ctile .ce{position:absolute;top:12px;right:14px;font-size:52px;line-height:1}
+.ctile .cn{font-size:21px;font-weight:700;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
+.ctile .cc{font-size:13px;opacity:.9}
+.back{min-height:52px;padding:0 20px;border-radius:14px;background:var(--g);color:#fff;font-weight:700;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.pw{position:relative;display:flex}.pw .prod{flex:1}.pw .pn{padding-right:38px}
+.pdel{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid var(--line);font-size:18px;line-height:1;color:var(--mut)}
+.prod.add{border:2px dashed var(--gold);background:transparent;box-shadow:none;align-items:center;justify-content:center;text-align:center;color:var(--g);font-weight:700}
+.prod.add b{font-size:34px;line-height:1}
+.pp.ask{color:#a35a00;font-size:15px}
+.chip.big{min-height:64px;padding:0 22px;font-size:17px;border-radius:16px;display:inline-flex;flex-direction:column;justify-content:center;line-height:1.15}
+.chip.big small{font-weight:500;font-size:14px;opacity:.85}
 .prods{overflow-y:auto;padding:18px}
 .phead{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .phead h2{margin:0;font-size:28px;color:var(--g);line-height:1.05}
 .cnote{background:var(--gold2);color:#3a2a00;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.prod{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;min-height:116px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 var(--line);transition:transform .08s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.prod{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;min-height:130px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 var(--line);transition:transform .08s}
 .prod:active{transform:scale(.97);background:#fff3d2}
-.pn{font-weight:600;line-height:1.2}.pd{font-size:13px;color:var(--mut);line-height:1.25}
+.pn{font-weight:600;line-height:1.2;font-size:17px}.pd{font-size:13px;color:var(--mut);line-height:1.25}
 .pp{margin-top:auto;font-weight:700;color:var(--g);font-size:18px;white-space:nowrap}
 .pp i{font-style:normal;font-size:12px;color:var(--mut);font-weight:500}
 .pending{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:14px;color:var(--mut)}
@@ -192,9 +206,8 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:900px){
- .pos{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-bottom:78px}
- .cats{flex-direction:row;overflow-x:auto;padding:8px}
- .cat{white-space:nowrap;min-height:44px;flex:none}
+ .pos{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding-bottom:78px}
+ .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ctile{height:120px}.ctile .ce{font-size:40px}.ctile .cn{font-size:18px}
  .cart{position:fixed;left:0;right:0;bottom:0;height:78px;border-left:0;border-top:3px solid var(--gold);z-index:6;transition:height .25s;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
  .cart.open{height:calc(100dvh - 64px)}
  .chead{cursor:pointer;min-height:75px}
@@ -231,18 +244,20 @@ async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextE
 
 /* ---------- Menu (carte Saveurs du Maroc) ---------- */
 // [id, nom, va en cuisine, produits [nom, prix en centimes (null = prix à saisir, produit inactif), description, options, TVA à emporter], note]
-const HOT={n:'Boisson chaude',c:[['Café',0],['Thé à la menthe',0]]};
+const HOT={n:'Boisson',req:1,c:[['Thé à la menthe',0],['Café',0]]};
+const LOOK={petitdej:['🍳'],tajines:['🍲','/assets/img/recipes/1-tajine-viande-pruneaux-900.webp'],couscous:['🥘','/assets/img/recipes/3-couscous-legumes-900.webp'],bols:['🥣'],pastillas:['🥧'],weekend:['⭐'],accomp:['🥗'],douceurs:['🫓'],desserts:['🍊'],jus:['🧃'],chaudes:['🍵'],fraiches:['🥤']};
+const PAL=['linear-gradient(145deg,#0f4a32,#0b3d26)','linear-gradient(145deg,#9b2226,#6e1418)','linear-gradient(145deg,#b07d1f,#8a5f12)'];
 const MENU=[
- ['petitdej','Petits-déjeuners',1,[['Mini Beldi',null,'Baghrir, msemen, harcha, Vache qui rit, miel, confiture · thé, jus d’orange, eau'],['Continental',null,'2 œufs au plat, cachir et fromage, olives noires, fromage frais, Vache qui rit · thé, eau'],['Continental Spécial',null,'2 œufs au plat, cachir, fromage, olives, fromage frais, yaourt granola, pancake, pain complet · thé, jus d’orange, eau'],['Reghifa Spécial',null,'Msemen farci œufs et fromage, cachir, tomates cerises, crackers, fruits secs · thé, jus d’orange, eau'],['Français',null,'Croissant, pain au chocolat, pain aux raisins, pain de mie grillé, beurre, confiture, miel, pâte à tartiner, yaourt granola · eau',[HOT]],['Amsterdam',null,'Tartines aux œufs brouillés, omelette, salade de fruits, yaourt granola, crudités, olives, pancake chocolat · thé, jus d’orange, eau'],['Beldi',null,'Baghrir, msemen, harcha, pancakes, soupe, amlou, fromage frais, confiture, yaourt granola, Vache qui rit · thé, jus d’orange, eau'],['Fassi',null,'Khlii aux œufs, yaourt granola, pruneaux, salade de fruits frais · thé, eau']],'Prix à saisir dans Réglages › Menu et prix, puis cocher « Actif »'],
+ ['petitdej','Petits-déjeuners',1,[['Mini Beldi',null,'Baghrir, msemen, harcha, Vache qui rit, miel, confiture · thé, jus d’orange, eau'],['Continental',null,'2 œufs au plat, cachir et fromage, olives noires, fromage frais, Vache qui rit · thé, eau'],['Continental Spécial',null,'2 œufs au plat, cachir, fromage, olives, fromage frais, yaourt granola, pancake, pain complet · thé, jus d’orange, eau'],['Reghifa Spécial',null,'Msemen farci œufs et fromage, cachir, tomates cerises, crackers, fruits secs · thé, jus d’orange, eau'],['Français',null,'Croissant, pain au chocolat, pain aux raisins, pain de mie grillé, beurre, confiture, miel, pâte à tartiner, yaourt granola · eau',[HOT]],['Amsterdam',null,'Tartines aux œufs brouillés, omelette, salade de fruits, yaourt granola, crudités, olives, pancake chocolat · thé, jus d’orange, eau'],['Beldi',null,'Baghrir, msemen, harcha, pancakes, soupe, amlou, fromage frais, confiture, yaourt granola, Vache qui rit · thé, jus d’orange, eau'],['Fassi',null,'Khlii aux œufs, yaourt granola, pruneaux, salade de fruits frais · thé, eau']],'Servis dès 7h · thé, jus et eau compris'],
  ['tajines','Tajines',1,[['Tajine de veau blanc',1199,'Pruneaux, œuf, amandes, sésame'],['Tajine de kefta',1199],['Tajine de poulet',999,'Olives, citron confit']],'Frites maison + ½ pain maison inclus'],
  ['couscous','Couscous',1,[['Couscous légumes',999],['Couscous poulet',1099],['Couscous veau',1199],['Couscous double viande',1399],['Couscous royal',1699,'Veau, poulet, merguez']],'Vendredi et samedi'],
  ['bols','Bol Saveurs',1,[['Harira',500,'Servie avec dattes et thé'],['Bissara',500,'Servie avec un œuf dur']]],
- ['pastillas','Pastillas',1,[['Pastilla poisson 1 pers.',600],['Pastilla poisson 2 pers.',1200],['Pastilla poisson 4 pers.',2400],['Pastilla poulet 1 pers.',500],['Pastilla poulet 2 pers.',1000],['Pastilla poulet 4 pers.',2000]],'Sur commande 24 h à l’avance'],
+ ['pastillas','Pastillas',1,[['Pastilla au poisson',600,'',[{n:'Taille',req:1,abs:1,c:[['1 pers.',0],['2 pers.',600],['4 pers.',1800]]}]],['Pastilla au poulet',500,'',[{n:'Taille',req:1,abs:1,c:[['1 pers.',0],['2 pers.',500],['4 pers.',1500]]}]]],'Sur commande 24 h à l’avance'],
  ['weekend','Plat du weekend',1,[['Rfissa',1499],['Paella',1399],['Sardine',1399]],'Un plat différent chaque weekend'],
  ['accomp','Accompagnements',1,[['Salade marocaine',400,'Tomate, oignon, concombre, poivron'],['Tchakchouka',400,'Poivron grillé, tomate, ail, épices'],['Zaalouk',400,'Aubergine, épices'],['Lentilles',400],['Haricots',400]]],
  ['douceurs','Douceurs maison',1,[['Msemen',200],['Msemen miel / fromage',300],['Msemen farci légumes',300],['Msemen farci kefta',400],['Harcha',200],['Harcha miel / fromage',300],['Petite tranche de pizza',150],['Tranche de pizza maison',250],['Pain',200]]],
  ['desserts','Desserts',0,[['Orange à la cannelle',400],['Pâtisseries orientales (3)',400]]],
- ['jus','Jus frais',0,[['Jus frais',400,'',[{n:'Fruit',c:[['Orange',0],['Pomme',0],['Banane',0],['Avocat',0],['De saison',0]]}]]]],
+ ['jus','Jus frais',0,[['Jus frais',400,'',[{n:'Quel jus ?',req:1,c:[['Orange',0],['Pomme',0],['Banane',0],['Avocat',0],['De saison',0]]}]]]],
  ['chaudes','Boissons chaudes',0,[['Café',150],['Thé petit',250],['Thé moyen',350],['Thé grand',500]]],
  ['fraiches','Boissons fraîches',0,[['Canette',150,'',null,5.5],['Grande boisson',300,'',null,5.5]]]
 ];
@@ -250,18 +265,18 @@ const MENU=[
 /* ---------- Données : localStorage pour la démo (remplacé par Supabase ensuite) ---------- */
 function seed(){
  const cats=[],products=[];
- MENU.forEach(([id,name,k,items,note])=>{cats.push({id,name,kitchen:!!k,note:note||''});items.forEach(([n,p,d,o,ve])=>products.push({id:uid(),cat:id,name:n,price:p??0,desc:d||'',opts:o||null,vatE:ve||10,active:p!=null}))});
- return {v:1,menuV:2,settings:{name:'Saveurs du Maroc',addr1:'13 rue de la République',addr2:'30900 Nîmes',phone:'07 54 09 65 67',siret:'',tvaNum:'',footer:'Merci de votre visite ! Une invitation au voyage…',tables:10,pins:{patron:'1234',staff:'0000'}},cats,products,orders:[],kitchen:[],closures:[],audit:[],seq:0,lastHash:'0'};
+ MENU.forEach(([id,name,k,items,note])=>{cats.push({id,name,kitchen:!!k,note:note||'',custom:id==='weekend'});items.forEach(([n,p,d,o,ve])=>products.push({id:uid(),cat:id,name:n,price:p,desc:d||'',opts:o||null,vatE:ve||10,active:true}))});
+ return {v:1,menuV:3,settings:{name:'Saveurs du Maroc',addr1:'13 rue de la République',addr2:'30900 Nîmes',phone:'07 54 09 65 67',siret:'',tvaNum:'',footer:'Merci de votre visite ! Une invitation au voyage…',tables:10,pins:{patron:'1234',staff:'0000'}},cats,products,orders:[],kitchen:[],closures:[],audit:[],seq:0,lastHash:'0'};
 }
 const KEY='sdm-caisse-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=seed();
-if(S.menuV!==2){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=2}
+if((S.menuV||0)<3){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=3}
 if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la République';S.settings.addr2='30900 Nîmes';if(!S.settings.phone)S.settings.phone='07 54 09 65 67'}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- État de l'écran ---------- */
-let user=null,view='caisse',cat=(S.cats.find(c=>S.products.some(p=>p.cat===c.id&&p.active))||S.cats[0])?.id,curId=null,cartOpen=false,defType='place',pin='';
+let user=null,view='caisse',cat=null,curId=null,cartOpen=false,defType='place',pin='';
 let pay={m:'cash',inp:''},optP=null,optSel=[],discK='%',setTab='resto',menuCat=S.cats[0]?.id,printHtml='';
 
 const log=(action,detail='')=>{S.audit.push({at:Date.now(),user:user?.role||'-',action,detail});if(S.audit.length>2000)S.audit=S.audit.slice(-2000)};
@@ -374,8 +389,13 @@ function reportTicket(title,st,from,to,z){
  ${z?`<div class="tc hash">Clôture n° ${z.n} · tickets ${z.first} à ${z.last}<br>Empreinte ${esc(z.hash.slice(0,20))}</div>`:'<div class="tc">Rapport intermédiaire (non clôturé)</div>'}</div>`;
 }
 function optModal(){
- const p=optP,extra=p.opts.reduce((a,g,i)=>a+g.c[optSel[i]][1],0);
- modal(`<h3>${esc(p.name)}</h3>${p.desc?`<p class="muted">${esc(p.desc)}</p>`:''}${p.opts.map((g,gi)=>`<div class="og"><b>${esc(g.n)}</b><div class="quick">${g.c.map((c,ci)=>`<button class="chip ${optSel[gi]===ci?'on':''}" data-act="opt" data-g="${gi}" data-v="${ci}">${esc(c[0])}${c[1]?' +'+eur(c[1]):''}</button>`).join('')}</div></div>`).join('')}<div class="mact"><button class="btn ghost" data-act="close">Retour</button><button class="btn gold" data-act="optAdd">Ajouter · ${eur(p.price+extra)}</button></div>`);
+ const p=optP,extra=p.opts.reduce((a,g,i)=>a+(optSel[i]==null?0:g.c[optSel[i]][1]),0),one=p.opts.length===1&&p.opts[0].req,miss=optSel.some(x=>x==null);
+ modal(`<h3>${esc(p.name)}</h3>${p.desc?`<p class="muted">${esc(p.desc)}</p>`:''}${p.opts.map((g,gi)=>`<div class="og"><b>${esc(g.n)}</b><div class="quick">${g.c.map((c,ci)=>`<button class="chip ${g.req?'big':''} ${optSel[gi]===ci?'on':''}" data-act="opt" data-g="${gi}" data-v="${ci}">${esc(c[0])}${g.abs?`<small>${eur(p.price+c[1])}</small>`:c[1]?' +'+eur(c[1]):''}</button>`).join('')}</div></div>`).join('')}<div class="mact"><button class="btn ghost" data-act="close">Retour</button>${one?'':`<button class="btn gold" data-act="optAdd" ${miss?'disabled':''}>${miss?'Faites un choix':'Ajouter · '+eur(p.price+extra)}</button>`}</div>`);
+}
+function dishModal(mode,pid){
+ const p=pid?prodById(pid):null;
+ modal(`<h3>${mode==='new'?'Nouveau plat du weekend':'Prix de « '+esc(p.name)+' »'}</h3>${mode==='new'?'<label class="f">Nom du plat<input id="dn" class="field" placeholder="Ex. Tajine de poisson" autocomplete="off"></label>':''}<label class="f" style="margin-top:10px">Prix TTC (€)<input id="dp" class="field" inputmode="decimal" placeholder="Ex. 13,99" autocomplete="off"></label>${mode==='new'?'':'<p class="muted">Ce prix est enregistré pour les prochaines fois. Il se modifie dans Réglages › Menu et prix.</p>'}<div class="mact"><button class="btn ghost" data-act="close">Retour</button><button class="btn gold" data-act="dishOk" data-m="${mode}" data-v="${pid||''}">${mode==='new'?'Ajouter le plat':'Enregistrer et ajouter'}</button></div>`);
+ setTimeout(()=>($('#dn')||$('#dp'))?.focus(),50);
 }
 function discModal(){
  const o=cur(),d=o.disc&&o.disc.k===discK?(discK==='%'?o.disc.v:(o.disc.v/100).toFixed(2).replace('.',',')):'';
@@ -413,12 +433,16 @@ function header(){
 }
 function vLogin(){return `<div class="login"><div class="lcard"><div class="logo">Saveurs<br>du Maroc</div><p>Entrez votre code</p><div class="dots">${[0,1,2,3].map(i=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button class="key" data-act="pin" data-v="${k}">${k}</button>`).join('')}</div><p class="hint">Démo : patron 1234 · employé 0000</p></div></div>`}
 function vCaisse(){
- const o=cur(),c=S.cats.find(x=>x.id===cat),prods=S.products.filter(p=>p.cat===cat&&p.active);
+ const o=cur(),c=cat?S.cats.find(x=>x.id===cat):null,prods=S.products.filter(p=>p.cat===cat&&p.active);
  const pending=openOrders().filter(x=>x.id!==curId);
- return `<div class="pos"><aside class="cats">${S.cats.map(x=>`<button class="cat ${x.id===cat?'on':''}" data-act="cat" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</aside>
- <section class="prods">${pending.length?`<div class="pending"><span>En cours :</span>${pending.map(x=>`<button class="chip" data-act="open" data-v="${x.id}">${esc(olabel(x))} · ${eur(sums(x).total)}</button>`).join('')}</div>`:''}
- <div class="phead"><h2>${esc(c?.name)}</h2>${c?.note?`<span class="cnote">${esc(c.note)}</span>`:''}</div>
- <div class="grid">${prods.map(p=>`<button class="prod" data-act="prod" data-v="${p.id}"><span class="pn">${esc(p.name)}</span>${p.desc?`<span class="pd">${esc(p.desc)}</span>`:''}<span class="pp">${eur(p.price)}${p.opts?' <i>+ choix</i>':''}</span></button>`).join('')||'<p class="empty">Aucun produit actif dans cette catégorie.</p>'}</div></section>
+ const pend=pending.length?`<div class="pending"><span>En cours :</span>${pending.map(x=>`<button class="chip" data-act="open" data-v="${x.id}">${esc(olabel(x))} · ${eur(sums(x).total)}</button>`).join('')}</div>`:'';
+ let body;
+ if(!c){body=`<div class="cgrid">${S.cats.map((x,i)=>{const L=LOOK[x.id]||['🍽️'],n=S.products.filter(p=>p.cat===x.id&&p.active).length;
+   return `<button class="ctile" data-act="cat" data-v="${x.id}" style="background:${PAL[i%PAL.length]}">${L[1]?`<img src="${L[1]}" alt="" loading="lazy">`:''}${L[1]?'':`<span class="ce" aria-hidden="true">${L[0]}</span>`}<span class="cn">${esc(x.name)}</span><span class="cc">${n} produit${n>1?'s':''}</span></button>`}).join('')}</div>`}
+ else{const tile=p=>`<button class="prod" data-act="prod" data-v="${p.id}"><span class="pn">${esc(p.name)}</span>${p.desc?`<span class="pd">${esc(p.desc)}</span>`:''}${p.price==null?'<span class="pp ask">Prix à fixer</span>':`<span class="pp">${p.opts&&p.opts.some(g=>g.abs)?'<i>dès</i> ':''}${eur(p.price)}${p.opts&&!p.opts.some(g=>g.abs)?' <i>+ choix</i>':''}</span>`}</button>`;
+  body=`<div class="phead"><button class="back" data-act="cat" data-v="">← Catégories</button><h2>${esc(c.name)}</h2>${c.note?`<span class="cnote">${esc(c.note)}</span>`:''}</div>
+  <div class="grid">${prods.map(p=>c.custom?`<div class="pw">${tile(p)}<button class="pdel" data-act="wdel" data-v="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`:tile(p)).join('')}${c.custom?'<button class="prod add" data-act="wadd"><b>+</b>Ajouter le plat du weekend</button>':''}${!prods.length&&!c.custom?'<p class="empty">Aucun produit actif dans cette catégorie.</p>':''}</div>`}
+ return `<div class="pos"><section class="prods">${pend}${body}</section>
  ${cartHtml(o)}</div>`;
 }
 function cartHtml(o){
@@ -489,13 +513,18 @@ function render(){
 /* ---------- Actions ---------- */
 const ACT={
  pin:v=>{if(v==='C')pin='';else if(v==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=v;
-  if(pin.length===4){const p=S.settings.pins,r=pin===p.patron?'patron':pin===p.staff?'staff':null;pin='';if(r){user={role:r};log('connexion');view='caisse';curId=null;save();render();return}toast('Code incorrect')}
+  if(pin.length===4){const p=S.settings.pins,r=pin===p.patron?'patron':pin===p.staff?'staff':null;pin='';if(r){user={role:r};log('connexion');view='caisse';curId=null;cat=null;save();render();return}toast('Code incorrect')}
   render()},
  go:v=>{view=v;cartOpen=false;render()},
  logout:()=>{log('déconnexion');save();user=null;curId=null;render()},
- cat:v=>{cat=v;render()},
- prod:v=>{const p=prodById(v);if(!p)return;if(p.opts){optP=p;optSel=p.opts.map(()=>0);optModal()}else addItem(p)},
- opt:(v,t)=>{optSel[+t.dataset.g]=+v;optModal()},
+ cat:v=>{cat=v||null;render();$('.prods')?.scrollTo(0,0)},
+ prod:v=>{const p=prodById(v);if(!p)return;if(p.price==null)return requirePatron(()=>dishModal('price',p.id),'Fixer le prix de '+p.name);if(p.opts){optP=p;optSel=p.opts.map(g=>g.req?null:0);optModal()}else addItem(p)},
+ opt:(v,t)=>{const p=optP;optSel[+t.dataset.g]=+v;if(p.opts.length===1&&p.opts[0].req){close();addItem(p,[p.opts[0].c[+v]]);toast(p.name+' · '+p.opts[0].c[+v][0]+' ajouté')}else optModal()},
+ wadd:()=>requirePatron(()=>dishModal('new'),'Ajouter un plat du weekend'),
+ wdel:v=>{const p=prodById(v);if(!p)return;requirePatron(async()=>{if(await ask('Retirer ce plat ?','« '+esc(p.name)+' » ne sera plus proposé. Les tickets déjà faits ne changent pas.','Retirer',true)){p.active=false;log('plat du weekend retiré',p.name);save();render()}},'Retirer un plat du weekend')},
+ dishOk:(v,t)=>{const m=t.dataset.m,pr=C(num($('#dp').value));if(!(pr>0))return toast('Prix requis');
+  if(m==='new'){const n=$('#dn').value.trim();if(!n)return toast('Nom du plat requis');S.products.push({id:uid(),cat:'weekend',name:n,price:pr,desc:'',opts:null,vatE:10,active:true});log('plat du weekend ajouté',n+' '+eur(pr));save();close();render();toast(n+' ajouté au menu')}
+  else{const p=prodById(v);p.price=pr;log('prix fixé',p.name+' '+eur(pr));save();close();if(p.opts){optP=p;optSel=p.opts.map(g=>g.req?null:0);optModal()}else addItem(p)}},
  optAdd:()=>{const p=optP;close();addItem(p,p.opts.map((g,i)=>g.c[optSel[i]]))},
  plus:v=>{const o=cur(),i=o.items.find(x=>x.id===v);
   if(i.sent){const ex=o.items.find(x=>x.pid===i.pid&&x.name===i.name&&x.opts===i.opts&&!x.sent&&!x.note);if(ex)ex.qty++;else o.items.push({...i,id:uid(),qty:1,sent:false,note:''})}else i.qty++;
@@ -555,7 +584,7 @@ const ACT={
  cadd:()=>{const n=$('#ncn').value.trim();if(!n)return toast('Nom requis');const id='c'+uid();S.cats.push({id,name:n,kitchen:$('#nck').checked,note:''});menuCat=id;log('catégorie ajoutée',n);save();render()},
  exp:()=>{const j=JSON.stringify(S,null,1);navigator.clipboard?.writeText(j).then(()=>toast('Données copiées'),()=>toast('Copie refusée par le navigateur'))},
  reset:async v=>{if(!(await ask(v==='demo'?'Recharger la démo ?':'Tout effacer ?','Toutes les ventes, clôtures et réglages de cet appareil seront remplacés.',v==='demo'?'Recharger':'Tout effacer',true)))return;
-  S=seed();cat=menuCat=S.cats[0].id;curId=null;if(v==='demo')await demo();else S.demo=true;save();render();toast('Fait')}
+  S=seed();cat=null;menuCat=S.cats[0].id;curId=null;if(v==='demo')await demo();else S.demo=true;save();render();toast('Fait')}
 };
 const CH={
  table:t=>{const v=t.value?+t.value:null,o=cur();if(o)o.table=v;else newOrder('place',v);return 1},
@@ -582,8 +611,8 @@ setInterval(()=>{if(user&&view==='cuisine'&&$('#modal').hidden)render()},30000);
 /* ---------- Ventes de démonstration ---------- */
 async function demo(){
  const pick=n=>S.products.find(p=>p.name===n);
- const combos=[[['Tajine de poulet',2],['Thé moyen',1]],[['Couscous royal',1],['Grande boisson',1]],[['Harira',2],['Msemen miel / fromage',2]],[['Tajine de kefta',1],['Canette',1]],[['Couscous poulet',2],['Salade marocaine',1],['Thé grand',1]],[['Pastilla poulet 2 pers.',1]],[['Tajine de veau blanc',1],['Pâtisseries orientales (3)',1],['Café',1]],[['Bissara',1],['Pain',1]],[['Couscous légumes',1],['Jus frais',1]],[['Tranche de pizza maison',3],['Canette',2]],[['Couscous double viande',2],['Zaalouk',1],['Thé moyen',2]],[['Pastilla poulet 1 pers.',2],['Café',2]]];
- const mk=(c,sent)=>c.map(([n,q])=>{const p=pick(n);return {id:uid(),pid:p.id,name:p.name,price:p.price,qty:q,opts:p.opts?p.opts.map(g=>g.c[0][0]).filter(x=>x!=='Sans supplément').join(', '):'',vatE:p.vatE,kitchen:catOf(p).kitchen,sent,note:''}});
+ const combos=[[['Tajine de poulet',2],['Thé moyen',1]],[['Couscous royal',1],['Grande boisson',1]],[['Harira',2],['Msemen miel / fromage',2]],[['Tajine de kefta',1],['Canette',1]],[['Couscous poulet',2],['Salade marocaine',1],['Thé grand',1]],[['Pastilla au poulet',1,1]],[['Tajine de veau blanc',1],['Pâtisseries orientales (3)',1],['Café',1]],[['Bissara',1],['Pain',1]],[['Couscous légumes',1],['Jus frais',1]],[['Tranche de pizza maison',3],['Canette',2]],[['Couscous double viande',2],['Zaalouk',1],['Thé moyen',2]],[['Pastilla au poisson',2,0],['Café',2]]];
+ const mk=(c,sent)=>c.map(([n,q,oi=0])=>{const p=pick(n),ch=p.opts?p.opts.map(g=>g.c[Math.min(oi,g.c.length-1)]):[];return {id:uid(),pid:p.id,name:p.name,price:p.price+ch.reduce((a,x)=>a+x[1],0),qty:q,opts:ch.map(x=>x[0]).join(', '),vatE:p.vatE,kitchen:catOf(p).kitchen,sent,note:''}});
  const end=Date.now()-20*60000;let t=end-5*3600000;const step=(end-t)/combos.length;
  for(const [i,c] of combos.entries()){
   const type=i%3===2?'emporter':'place',o={id:uid(),type,table:type==='place'?(i%10)+1:null,client:'',items:mk(c,true),disc:null,status:'open',createdAt:t-25*60000,user:'staff',payments:[]};
