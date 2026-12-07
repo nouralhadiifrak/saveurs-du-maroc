@@ -266,11 +266,12 @@ const MENU=[
 function seed(){
  const cats=[],products=[];
  MENU.forEach(([id,name,k,items,note])=>{cats.push({id,name,kitchen:!!k,note:note||'',custom:id==='weekend'});items.forEach(([n,p,d,o,ve])=>products.push({id:uid(),cat:id,name:n,price:p,desc:d||'',opts:o||null,vatE:ve||10,active:true}))});
- return {v:1,menuV:3,settings:{name:'Saveurs du Maroc',addr1:'13 rue de la République',addr2:'30900 Nîmes',phone:'07 54 09 65 67',siret:'',tvaNum:'',footer:'Merci de votre visite ! Une invitation au voyage…',tables:10,pins:{patron:'1234',staff:'0000'}},cats,products,orders:[],kitchen:[],closures:[],audit:[],seq:0,lastHash:'0'};
+ return {v:1,menuV:3,settings:{name:'Saveurs du Maroc',addr1:'13 rue de la République',addr2:'30900 Nîmes',phone:'07 54 09 65 67',siret:'',tvaNum:'',footer:'Merci de votre visite !',tables:10,pins:{patron:'1234',staff:'0000'}},cats,products,orders:[],kitchen:[],closures:[],audit:[],seq:0,lastHash:'0'};
 }
 const KEY='sdm-caisse-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=seed();
+if(S.settings.footer==='Merci de votre visite ! Une invitation au voyage…')S.settings.footer='Merci de votre visite !';
 if((S.menuV||0)<3){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=3}
 if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la République';S.settings.addr2='30900 Nîmes';if(!S.settings.phone)S.settings.phone='07 54 09 65 67'}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -368,7 +369,7 @@ function ticketHtml(o,dup){
  ${o.items.map(i=>`<div class="tr"><span>${i.qty} × ${esc(i.name)}${i.opts?`<br><small>${esc(i.opts)}</small>`:''}</span><span>${eur(i.price*i.qty)}</span></div>`).join('')}<hr>
  ${t.disc?`<div class="tr"><span>Remise</span><span>−${eur(t.disc)}</span></div>`:''}
  <div class="tr big"><span>TOTAL TTC</span><span>${eur(t.total)}</span></div>
- <table class="tv"><tr><th>TVA</th><th>HT</th><th>TVA</th><th>TTC</th></tr>${Object.entries(t.vr).map(([r,v])=>`<tr><td>${String(r).replace('.',',')} %</td><td>${eur(v.ht)}</td><td>${eur(v.tva)}</td><td>${eur(v.ttc)}</td></tr>`).join('')}</table><hr>
+ <hr>
  ${o.payments.map(p=>`<div class="tr"><span>${ML[p.m]}</span><span>${eur(p.given||p.amt)}</span></div>`).join('')}${o.change?`<div class="tr"><span>Rendu monnaie</span><span>${eur(o.change)}</span></div>`:''}<hr>
  <div class="tc">${esc(st.footer)}</div><div class="tc hash">Empreinte ${esc(o.hash.slice(0,20))}</div></div>`;
 }
