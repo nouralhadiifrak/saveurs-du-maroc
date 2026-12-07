@@ -7,3 +7,8 @@ Site statique (HTML, CSS, JS), sans étape de build. Hébergé sur Vercel : chaq
 - `index.html` : la page
 - `assets/` : polices, logo, photos
 - `robots.txt`, `sitemap.xml` : pour Google
+
+## Modifier la carte
+Les plats et les prix sont dans `index.html` (`DISHES`, `MENU`, `FORMULAS`), identiques au menu imprimé et à la caisse.
+Après une modification, lancer `node scripts/prerender.js` : le menu, les avis et les infos Google (JSON-LD)
+sont réécrits en HTML dans la page pour que Google, les aperçus de liens et les outils d'IA les voient.
