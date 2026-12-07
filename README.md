@@ -17,5 +17,6 @@ sont réécrits en HTML dans la page pour que Google, les aperçus de liens et l
 
 La caisse est dans `caisse/index.html` et s'ouvre sur https://saveursdumaroc.online/caisse/ (non indexée par Google).
 Codes de démo : patron `1234`, employé `0000` (à changer dans Réglages › Codes d'accès).
-Les données restent pour l'instant dans le navigateur de la tablette ; `supabase/schema.sql` prépare la future base en ligne.
+Les données sont gardées sur la tablette (la caisse marche sans Internet) et copiées dans Supabase dès qu'il y a du réseau.
+Base : `supabase/migrations/20261207_caisse.sql`. Un compte Supabase n'a accès aux données que s'il est ajouté dans la table `members`.
 Sur tablette : ouvrir la page puis « Ajouter à l'écran d'accueil » pour l'utiliser en plein écran.

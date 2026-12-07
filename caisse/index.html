@@ -202,6 +202,11 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 .note{background:#fff7df;border:1px solid var(--gold2);border-radius:14px;padding:14px 16px;font-size:14px;max-width:860px;margin-top:16px}
 .audit{font-size:13px;max-width:860px}.audit div{display:grid;grid-template-columns:120px 80px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
 
+.spill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.spill i{width:9px;height:9px;border-radius:50%;background:#9aa}.s-ok i{background:#4ade80}.s-busy i{background:#facc15}.s-warn i{background:#fb923c}.s-err i{background:#f87171}.s-off i{background:#9aa}
+.spill.big{background:var(--g);font-size:15px;min-height:40px;margin-bottom:10px}
+.cloud p{margin:6px 0}
+@media(max-width:640px){.spill:not(.big){font-size:0;gap:0;padding:0 11px}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);background:#1d1a14;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -225,6 +230,7 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 <div id="modal" class="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 <div id="print"></div>
+<script src="/caisse/vendor/supabase-js-2.120.0.js"></script>
 <script>
 {
 /* ---------- Outils ---------- */
@@ -274,13 +280,13 @@ if(!S||S.v!==1)S=seed();
 if(S.settings.footer==='Merci de votre visite ! Une invitation au voyage…')S.settings.footer='Merci de votre visite !';
 if((S.menuV||0)<3){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=3}
 if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la République';S.settings.addr2='30900 Nîmes';if(!S.settings.phone)S.settings.phone='07 54 09 65 67'}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=(fromSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!fromSync&&typeof scheduleSync==='function')scheduleSync()};
 
 /* ---------- État de l'écran ---------- */
 let user=(()=>{try{const x=JSON.parse(localStorage.getItem('sdm-session'));return x&&Date.now()-x.at<12*3600e3?{role:x.role}:null}catch(e){return null}})(),view='caisse',cat=null,curId=null,cartOpen=false,defType='place',pin='';
 let pay={m:'cash',inp:''},optP=null,optSel=[],discK='%',setTab='resto',menuCat=S.cats[0]?.id,printHtml='';
 
-const log=(action,detail='')=>{S.audit.push({at:Date.now(),user:user?.role||'-',action,detail});if(S.audit.length>2000)S.audit=S.audit.slice(-2000)};
+const log=(action,detail='')=>{S.audit.push({id:uid(),at:Date.now(),user:user?.role||'-',action,detail});if(S.audit.length>2000)S.audit=S.audit.slice(-2000)};
 const ord=id=>S.orders.find(o=>o.id===id);
 const cur=()=>curId?ord(curId):null;
 const prodById=id=>S.products.find(p=>p.id===id);
@@ -441,7 +447,7 @@ function showZ(z){printHtml=reportTicket('CLÔTURE Z n° '+z.n,z.stats,z.from,z.
 const NAV=[['caisse','Caisse'],['tables','Tables'],['cuisine','Cuisine'],['tickets','Tickets'],['rapports','Rapports',1],['reglages','Réglages',1]];
 function header(){
  const nk=S.kitchen.filter(k=>k.status!=='done').length;
- return `<header class="top"><div class="brand">Saveurs du Maroc</div><nav>${NAV.filter(n=>!n[2]||user.role==='patron').map(([k,l])=>`<button class="nav ${view===k?'on':''}" data-act="go" data-v="${k}">${l}${k==='cuisine'&&nk?`<b class="badge">${nk}</b>`:''}</button>`).join('')}</nav><div class="who"><span>${user.role==='patron'?'Patron':'Employé'}</span><button class="btn small ghostw" data-act="logout">Quitter</button></div></header>`;
+ return `<header class="top"><div class="brand">Saveurs du Maroc</div><nav>${NAV.filter(n=>!n[2]||user.role==='patron').map(([k,l])=>`<button class="nav ${view===k?'on':''}" data-act="go" data-v="${k}">${l}${k==='cuisine'&&nk?`<b class="badge">${nk}</b>`:''}</button>`).join('')}</nav><div class="who">${syncPill()}<span>${user.role==='patron'?'Patron':'Employé'}</span><button class="btn small ghostw" data-act="logout">Quitter</button></div></header>`;
 }
 function vLogin(){return `<div class="login"><div class="lcard"><div class="logo">Saveurs<br>du Maroc</div><p>Entrez votre code</p><div class="dots">${[0,1,2,3].map(i=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button class="key" data-act="pin" data-v="${k}">${k}</button>`).join('')}</div><p class="hint">Démo : patron 1234 · employé 0000</p></div></div>`}
 function vCaisse(){
@@ -500,7 +506,7 @@ function vRapports(){
  ${reportView(st)}<h3 class="sub">Clôtures Z</h3>${S.closures.length?`<div class="box"><table class="list stack"><thead><tr><th>Z n°</th><th>Date</th><th>Tickets</th><th class="num">CA TTC</th><th></th></tr></thead><tbody>${[...S.closures].reverse().map(z=>`<tr><td><b>${z.n}</b></td><td>${fdate(z.at)}</td><td>${z.first} à ${z.last}</td><td class="num"><b>${eur(z.stats.total)}</b></td><td><div class="ac"><button class="btn small ghost" data-act="zview" data-v="${z.id}">Voir</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucune clôture pour l’instant. Faites une clôture Z à la fin de chaque journée.</p>'}</div>`;
 }
 function vReglages(){
- const st=S.settings,tabs=[['resto','Restaurant et ticket'],['menu','Menu et prix'],['acces','Codes d’accès'],['data','Données']];let b='';
+ const st=S.settings,tabs=[['resto','Restaurant et ticket'],['menu','Menu et prix'],['acces','Codes d’accès'],['cloud','En ligne'],['data','Données']];let b='';
  if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
  if(setTab==='menu'){const ps=S.products.filter(p=>p.cat===menuCat);
   b=`<div class="quick" style="margin:0 0 14px">${S.cats.map(c=>`<button class="chip ${c.id===menuCat?'on':''}" data-act="mcat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
@@ -509,8 +515,10 @@ function vReglages(){
   <h3 class="sub">Nouvelle catégorie</h3><div class="form" style="align-items:end"><label class="f">Nom<input class="field" id="ncn" placeholder="Ex. Grillades"></label><label class="ck"><input type="checkbox" id="nck" checked> Les produits vont en cuisine</label><button class="btn gold" data-act="cadd">Créer la catégorie</button></div>
   <p class="note">Sur place, tout est à 10 %. À emporter, le taux de chaque produit s’applique : 10 % pour les plats à consommer tout de suite, 5,5 % pour les boissons en canette ou bouteille fermée. Décochez « Actif » pour cacher un produit sans le supprimer.</p>`}
  if(setTab==='acces')b=`<div class="form"><label class="f">Code patron (4 chiffres)<input class="field" inputmode="numeric" maxlength="4" data-ch="pin" data-k="patron" value="${esc(st.pins.patron)}"></label><label class="f">Code employé (4 chiffres)<input class="field" inputmode="numeric" maxlength="4" data-ch="pin" data-k="staff" value="${esc(st.pins.staff)}"></label></div><p class="note">Le compte employé peut prendre les commandes, encaisser, envoyer en cuisine et réimprimer des tickets. Les remises, annulations, retraits d’articles déjà envoyés, rapports et réglages demandent le code patron.</p>`;
- if(setTab==='data')b=`<div class="row-r"><button class="btn ghost" data-act="exp">Copier les données (JSON)</button><button class="btn ghost" data-act="reset" data-v="demo">Recharger la démo</button><button class="btn red" data-act="reset" data-v="zero">Tout effacer</button></div>
-  <p class="note">Démo : les données sont enregistrées dans le navigateur de cet appareil. Dans la version finale elles iront dans Supabase et seront synchronisées avec le futur ERP et les commandes en ligne.<br><br>Chaque ticket et chaque clôture Z porte une empreinte chaînée à la précédente, ce qui rend toute modification visible. Ce n’est pas une certification NF525.</p>
+ if(setTab==='cloud'){const [c,l]=syncInfo();b=!sb?'<p class="note">Le module en ligne n’a pas pu se charger (pas de réseau au démarrage). Rechargez la page avec Internet.</p>':!sess?`<div class="form" style="max-width:520px"><label class="f">Email du compte<input class="field" id="sbe" type="email" autocomplete="username" placeholder="caisse@…"></label><label class="f">Mot de passe<input class="field" id="sbp" type="password" autocomplete="current-password"></label><button class="btn gold" data-act="sbLogin">Connecter la tablette</button></div><p class="note">À faire une seule fois par tablette : elle reste connectée ensuite. La caisse continue de marcher sans Internet et envoie les ventes dès que le réseau revient.</p>`
+  :`<div class="cloud"><div class="spill s-${c} big"><i></i>${esc(l)}</div><p>Compte : <b>${esc(sess.user?.email||'')}</b></p><p>Dernière synchro : <b>${SY.last?fdate(SY.last):'jamais'}</b> · En attente : <b>${SY.pending||0}</b></p>${syncErr?`<p class="warn">${esc(syncErr)}</p>`:''}<div class="row-r" style="justify-content:flex-start">${SY.linked?'<button class="btn gold" data-act="syncNow">Synchroniser maintenant</button>':'<button class="btn gold" data-act="sbLink">Activer la caisse en ligne</button>'}<button class="btn ghost" data-act="sbLogout">Déconnecter la tablette</button></div></div><p class="note">Les ventes, clôtures, le menu et les réglages sont enregistrés dans Supabase. Un ticket encaissé ne peut plus être modifié en ligne, seulement annulé avant la clôture Z.</p>`}
+ if(setTab==='data')b=`<div class="row-r"><button class="btn ghost" data-act="exp">Copier les données (JSON)</button>${SY.linked?'':'<button class="btn ghost" data-act="reset" data-v="demo">Recharger la démo</button><button class="btn red" data-act="reset" data-v="zero">Tout effacer</button>'}</div>
+  <p class="note">${SY.linked?'Caisse en ligne : les données sont gardées sur la tablette et copiées dans Supabase.':'Démo : les données sont enregistrées dans le navigateur de cet appareil. Activez la caisse en ligne dans l’onglet « En ligne ».'}<br><br>Chaque ticket et chaque clôture Z porte une empreinte chaînée à la précédente, ce qui rend toute modification visible. Ce n’est pas une certification NF525.</p>
   <h3 class="sub">Journal des opérations</h3><div class="audit">${S.audit.slice(-40).reverse().map(a=>`<div><span>${fdate(a.at)}</span><span>${a.user==='patron'?'Patron':a.user==='staff'?'Employé':'–'}</span><span>${esc(a.action)}${a.detail?' · '+esc(a.detail):''}</span></div>`).join('')||'<p class="muted">Vide</p>'}</div>`;
  return `<div class="pagew"><h2 class="ttl">Réglages</h2><div class="tabs">${tabs.map(([k,l])=>`<button class="chip ${setTab===k?'on':''}" data-act="stab" data-v="${k}">${l}</button>`).join('')}</div>${b}</div>`;
 }
@@ -591,11 +599,17 @@ const ACT={
   if(await ask('Clôturer la journée ?',`${l.length} ticket(s) seront clôturés pour ${eur(stats(l).total)}. Les tickets clôturés ne peuvent plus être annulés.${open?`<br><b>${open} commande(s) sont encore ouvertes</b> : elles iront sur la prochaine clôture.`:''}`,'Faire la clôture Z'))doZ()},
  zview:v=>showZ(S.closures.find(z=>z.id===v)),
  stab:v=>{setTab=v;render()},
+ gocloud:()=>{if(user.role!=='patron')return toast(syncInfo()[1]);view='reglages';setTab='cloud';render()},
+ syncNow:()=>{syncNow();toast('Synchronisation…')},
+ sbLink:()=>link(),
+ sbLogin:async()=>{const e=$('#sbe').value.trim(),pw=$('#sbp').value;if(!e||!pw)return toast('Email et mot de passe requis');if(!navigator.onLine)return toast('Pas de réseau');
+  const {data,error}=await sb.auth.signInWithPassword({email:e,password:pw});if(error)return toast('Email ou mot de passe incorrect');sess=data.session;render();link()},
+ sbLogout:async()=>{const n=countPending();if(!(await ask('Déconnecter la tablette ?',n?'<b>'+n+' changement(s) ne sont pas encore envoyés</b> et resteront sur la tablette jusqu’à la prochaine connexion.':'La caisse continuera de marcher sur cette tablette, sans synchronisation.','Déconnecter',true)))return;await sb.auth.signOut();sess=null;render()},
  mcat:v=>{menuCat=v;render()},
  padd:()=>{const n=$('#npn').value.trim(),p=C(num($('#npp').value));if(!n||!(p>=0))return toast('Nom et prix requis');S.products.push({id:uid(),cat:menuCat,name:n,price:p,desc:'',opts:null,vatE:+$('#npv').value,active:true});log('produit ajouté',n);save();render();toast('Produit ajouté')},
  cadd:()=>{const n=$('#ncn').value.trim();if(!n)return toast('Nom requis');const id='c'+uid();S.cats.push({id,name:n,kitchen:$('#nck').checked,note:''});menuCat=id;log('catégorie ajoutée',n);save();render()},
  exp:()=>{const j=JSON.stringify(S,null,1);navigator.clipboard?.writeText(j).then(()=>toast('Données copiées'),()=>toast('Copie refusée par le navigateur'))},
- reset:async v=>{if(!(await ask(v==='demo'?'Recharger la démo ?':'Tout effacer ?','Toutes les ventes, clôtures et réglages de cet appareil seront remplacés.',v==='demo'?'Recharger':'Tout effacer',true)))return;
+ reset:async v=>{if(SY.linked)return toast('Impossible : la caisse est en ligne');if(!(await ask(v==='demo'?'Recharger la démo ?':'Tout effacer ?','Toutes les ventes, clôtures et réglages de cet appareil seront remplacés.',v==='demo'?'Recharger':'Tout effacer',true)))return;
   S=seed();cat=null;menuCat=S.cats[0].id;curId=null;if(v==='demo')await demo();else S.demo=true;save();render();toast('Fait')}
 };
 const CH={
@@ -619,6 +633,121 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape'&&!$('#modal').hidden)close();
 });
 setInterval(()=>{if(user&&view==='cuisine'&&$('#modal').hidden)render()},30000);
+
+/* ---------- Synchronisation Supabase (hors ligne d'abord) ----------
+   La tablette travaille toujours sur ses données locales. Dès qu'il y a du réseau,
+   les changements partent dans Supabase et ceux des autres appareils reviennent. */
+const SB_URL='https://ivkzdylxpzuviagkmhld.supabase.co',SB_KEY='sb_publishable_kdM1GYW1dsoLXHB-xldM-Q_TKHyTjZZ';
+var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sdm-auth'}}):null;
+var SY=(()=>{try{return JSON.parse(localStorage.getItem('sdm-sync-v1'))}catch(e){return null}})()||{h:{},cur:{},linked:false,last:0,pending:0};
+var sess=null,syncing=false,syncErr='',syncTimer=null,linking=false;
+const saveSY=()=>{try{localStorage.setItem('sdm-sync-v1',JSON.stringify(SY))}catch(e){}};
+const iso=t=>t?new Date(t).toISOString():null;
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)+'.'+s.length.toString(36)};
+const putIn=(arr,o)=>{const i=arr.findIndex(x=>x.id===o.id);if(i>-1)arr[i]=o;else arr.push(o)};
+const ST=[
+ {k:'settings',t:'settings',list:()=>[S.settings],row:s=>({id:1,data:s}),find:()=>S.settings,put:d=>{S.settings=d}},
+ {k:'cats',t:'categories',list:()=>S.cats,row:c=>({id:c.id,position:Math.max(0,S.cats.indexOf(c)),data:c}),find:id=>S.cats.find(x=>x.id===id),put:d=>putIn(S.cats,d)},
+ {k:'products',t:'products',list:()=>S.products,row:p=>({id:p.id,category_id:p.cat,name:p.name,price_cents:p.price??null,active:!!p.active,data:p}),find:id=>prodById(id),put:d=>putIn(S.products,d)},
+ {k:'orders',t:'orders',del:1,list:()=>S.orders.filter(o=>!(o.status==='open'&&!o.items.length)),
+  row:o=>({id:o.id,ticket_number:o.num??null,status:o.status,type:o.type,table_number:o.table??null,total_cents:o.totals?o.totals.total:null,created_at:iso(o.createdAt),paid_at:iso(o.paidAt),z_id:o.zId??null,hash:o.hash??null,data:o}),
+  find:id=>ord(id),put:d=>putIn(S.orders,d)},
+ {k:'kitchen',t:'kitchen_tickets',list:()=>S.kitchen,row:k=>({id:k.id,order_id:k.oid,status:k.status,created_at:iso(k.at),data:k}),find:id=>S.kitchen.find(x=>x.id===id),put:d=>putIn(S.kitchen,d)},
+ {k:'closures',t:'closures',ins:1,list:()=>S.closures,row:z=>({id:z.id,number:z.n,closed_at:iso(z.at),total_cents:z.stats?z.stats.total:null,hash:z.hash??null,data:z}),find:id=>S.closures.find(x=>x.id===id),put:d=>{putIn(S.closures,d);S.closures.sort((a,b)=>a.n-b.n)}},
+ {k:'audit',t:'audit_log',ins:1,nopull:1,list:()=>S.audit.filter(a=>a.id),row:a=>({id:a.id,at:iso(a.at),role:a.user,action:a.action,detail:a.detail||''})}
+];
+const rowHash=(d,x)=>fnv(JSON.stringify(d.row(x)));
+const netErr=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test(String(e&&(e.message||e)));
+function countPending(){let n=0;for(const d of ST){const h=SY.h[d.k]||{};for(const x of d.list())if(h[String(d.row(x).id)]!==rowHash(d,x))n++}return n}
+async function push(){
+ for(const d of ST){
+  const h=SY.h[d.k]||(SY.h[d.k]={}),rows=[],ids=new Set(),opt=d.ins?{onConflict:'id',ignoreDuplicates:true}:{onConflict:'id'};
+  for(const x of d.list()){const r=d.row(x),id=String(r.id),f=fnv(JSON.stringify(r));ids.add(id);if(h[id]!==f)rows.push([id,r,f])}
+  for(let i=0;i<rows.length;i+=200){
+   const part=rows.slice(i,i+200),{error}=await sb.from(d.t).upsert(part.map(x=>x[1]),opt);
+   if(!error)part.forEach(([id,,f])=>h[id]=f);
+   else{if(netErr(error))throw error;
+    for(const [id,r,f] of part){const {error:e2}=await sb.from(d.t).upsert(r,opt);if(e2&&netErr(e2))throw e2;if(e2){syncErr=e2.message;console.warn('refusé',d.t,id,e2.message)}h[id]=f}}
+   saveSY();
+  }
+  const gone=Object.keys(h).filter(id=>!ids.has(id));
+  if(gone.length){if(d.del){const {error}=await sb.from(d.t).delete().in('id',gone).eq('status','open');if(error&&netErr(error))throw error}gone.forEach(id=>delete h[id]);saveSY()}
+ }
+}
+async function pull(full){
+ let changed=false;
+ for(const d of ST){
+  if(d.nopull||(d.ins&&!full))continue;
+  const col=d.ins?'created_at':'updated_at',h=SY.h[d.k]||(SY.h[d.k]={});
+  for(;;){
+   let q=sb.from(d.t).select('*').order(col).limit(500);
+   if(SY.cur[d.k])q=q.gt(col,SY.cur[d.k]);
+   const {data,error}=await q;if(error)throw error;
+   for(const r of data){
+    const id=String(r.id),loc=d.find(r.id);
+    SY.cur[d.k]=r[col];
+    if(loc&&h[id]!==rowHash(d,loc))continue;   // modifié sur cette tablette, pas encore envoyé : on garde la version locale
+    d.put(r.data);h[id]=rowHash(d,d.find(r.id));changed=true;
+   }
+   saveSY();if(data.length<500)break;
+  }
+ }
+ const last=S.orders.filter(o=>o.num).sort((a,b)=>b.num-a.num)[0];
+ if(last&&last.num>S.seq){S.seq=last.num;S.lastHash=last.hash}
+ if(changed)save(true);
+ return changed;
+}
+async function syncNow(){
+ if(!sb||!sess||!SY.linked||syncing)return paintSync();
+ if(!navigator.onLine){SY.pending=countPending();return paintSync()}
+ syncing=true;paintSync();
+ try{syncErr='';await push();const ch=await pull(false);SY.last=Date.now();
+  if(ch&&user&&$('#modal').hidden&&view!=='reglages')render()}
+ catch(e){syncErr=netErr(e)?'':(e.message||String(e));console.warn('synchro',e)}
+ syncing=false;SY.pending=countPending();saveSY();paintSync();
+}
+function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,1500)}
+async function link(){
+ if(!sb||!sess||linking)return;
+ if(SY.linked)return syncNow();
+ linking=true;
+ try{
+  const {data:m,error}=await sb.from('members').select('user_id').maybeSingle();
+  if(error)throw error;
+  if(!m){syncErr='Ce compte n’est pas encore autorisé. Demandez l’activation.';return paintSync()}
+  const {count,error:e2}=await sb.from('products').select('id',{count:'exact',head:true});if(e2)throw e2;
+  if(!count){
+   if(!(await ask('Mettre la caisse en ligne','Les ventes de démonstration de cette tablette vont être effacées. Le menu, les prix et les réglages sont gardés et enregistrés en ligne. Pensez à changer les codes 1234 et 0000.','Effacer la démo et continuer')))return;
+   S.orders=[];S.kitchen=[];S.closures=[];S.audit=[];S.seq=0;S.lastHash='0';S.demo=true;curId=null;SY.h={};SY.cur={};log('caisse mise en ligne');
+  }else{
+   if(!(await ask('Récupérer les données en ligne','Le menu, les réglages et les tickets enregistrés en ligne vont remplacer ceux de cette tablette.','Récupérer')))return;
+   S.orders=[];S.kitchen=[];S.closures=[];S.audit=[];S.cats=[];S.products=[];S.seq=0;S.lastHash='0';S.demo=true;curId=null;SY.h={};SY.cur={};
+   await pull(true);
+  }
+  SY.linked=true;saveSY();save();render();toast('Caisse en ligne ✓');syncNow();
+ }catch(e){syncErr=netErr(e)?'Pas de réseau : réessayez':(e.message||String(e));paintSync()}
+ finally{linking=false}
+}
+function syncInfo(){
+ if(!sb)return ['off','Hors ligne'];
+ if(!sess)return ['off','Pas en ligne'];
+ if(!SY.linked)return ['warn',syncErr?'À activer':'Activation…'];
+ if(!navigator.onLine)return ['warn','Hors ligne'+(SY.pending?' · '+SY.pending+' en attente':'')];
+ if(syncErr)return ['err','Erreur de synchro'];
+ if(syncing)return ['busy','Synchro…'];
+ if(SY.pending)return ['busy',SY.pending+' en attente'];
+ return ['ok','Synchronisé'];
+}
+const syncPill=()=>{const [c,l]=syncInfo();return `<button class="spill s-${c}" id="spill" data-act="gocloud" title="État de la synchronisation"><i></i>${esc(l)}</button>`};
+function paintSync(){const el=$('#spill');if(el)el.outerHTML=syncPill();if(user&&view==='reglages'&&setTab==='cloud'&&$('#modal').hidden&&!document.activeElement?.matches('input'))render()}
+if(sb){
+ sb.auth.getSession().then(({data})=>{sess=data.session;if(sess)link();paintSync()});
+ sb.auth.onAuthStateChange((ev,s)=>{sess=s;setTimeout(paintSync,0)});
+ setInterval(syncNow,15000);
+ addEventListener('online',syncNow);addEventListener('offline',paintSync);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/caisse/sw.js',{scope:'/caisse/'}).catch(()=>{});
 
 /* ---------- Ventes de démonstration ---------- */
 async function demo(){

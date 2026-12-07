@@ -34,6 +34,19 @@
           "value": "noindex"
         }
       ]
+    },
+    {
+      "source": "/caisse/sw.js",
+      "headers": [
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/caisse/"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }
