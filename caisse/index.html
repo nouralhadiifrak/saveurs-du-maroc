@@ -277,7 +277,7 @@ if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- État de l'écran ---------- */
-let user=null,view='caisse',cat=null,curId=null,cartOpen=false,defType='place',pin='';
+let user=(()=>{try{const x=JSON.parse(localStorage.getItem('sdm-session'));return x&&Date.now()-x.at<12*3600e3?{role:x.role}:null}catch(e){return null}})(),view='caisse',cat=null,curId=null,cartOpen=false,defType='place',pin='';
 let pay={m:'cash',inp:''},optP=null,optSel=[],discK='%',setTab='resto',menuCat=S.cats[0]?.id,printHtml='';
 
 const log=(action,detail='')=>{S.audit.push({at:Date.now(),user:user?.role||'-',action,detail});if(S.audit.length>2000)S.audit=S.audit.slice(-2000)};
@@ -358,8 +358,18 @@ function requirePatron(fn,why){
  const go=()=>{if($('#pp').value===S.settings.pins.patron){close();log('autorisation patron',why);fn()}else toast('Code incorrect')};
  $('#ppok').onclick=go;$('#pp').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#pp')?.focus(),50);
 }
-const PRINT_HINT='<p class="hint">Dans l’aperçu Claude l’impression est bloquée. Installée sur la tablette, la caisse ouvrira l’imprimante.</p>';
-function doPrint(){$('#print').innerHTML=printHtml;try{window.print()}catch(e){}}
+/* Impression : Star mC-Print3 via l'app Android « Star PassPRNT » (gratuite), sinon impression du navigateur */
+const printMode=()=>S.settings.printMode||(/Android/i.test(navigator.userAgent)?'star':'browser');
+const printHint=()=>printMode()==='star'?'<p class="hint">Impression sur l’imprimante Star via l’app Star PassPRNT. Réglage : Réglages › Restaurant et ticket.</p>':'';
+const STAR_CSS='*{box-sizing:border-box}body{margin:0;width:576px;background:#fff;color:#000;font:24px/1.35 "Courier New",Courier,monospace}.tk{width:576px;padding:0 6px}.tk hr{border:0;border-top:2px dashed #000;margin:10px 0}.tc{text-align:center}.tn{font-size:32px;font-weight:700}.tr{display:flex;justify-content:space-between;gap:12px}.tr span:last-child{white-space:nowrap}.tr.big{font-weight:700;font-size:32px}.tk small{font-size:21px}.tv{width:100%;border-collapse:collapse;font-size:22px}.tv th,.tv td{text-align:right;padding:0;font-weight:400}.tv th:first-child,.tv td:first-child{text-align:left}.dup{font-weight:700;margin:6px 0}.hash{font-size:18px;margin-top:6px;word-break:break-all}.kl{font-size:32px;padding:4px 0}';
+function doPrint(){
+ if(printMode()==='star'){
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+STAR_CSS+'</style></head><body>'+printHtml+'</body></html>';
+  location.href='starpassprnt://v1/print/nopreview?back='+encodeURIComponent(location.href.split('#')[0])+'&size=3&cut=partial&html='+encodeURIComponent(html);
+  return;
+ }
+ $('#print').innerHTML=printHtml;try{window.print()}catch(e){}
+}
 
 function ticketHtml(o,dup){
  const st=S.settings,t=o.totals;
@@ -375,7 +385,7 @@ function ticketHtml(o,dup){
 }
 function showTicket(o,dup){
  printHtml=ticketHtml(o,dup);
- modal(`${!dup&&o.change?`<div class="rendu"><span>Rendu monnaie</span><b>${eur(o.change)}</b></div>`:''}<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button>${!dup?'<button class="btn gold" data-act="newOrder">Nouvelle commande</button>':''}</div>${PRINT_HINT}`);
+ modal(`${!dup&&o.change?`<div class="rendu"><span>Rendu monnaie</span><b>${eur(o.change)}</b></div>`:''}<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button>${!dup?'<button class="btn gold" data-act="newOrder">Nouvelle commande</button>':''}</div>${printHint()}`);
 }
 function kitchenHtml(k){return `<div class="tk"><div class="tc"><b class="tn">BON CUISINE</b></div><div class="tr big"><span>${esc(k.label)}</span><span>${ftime(k.at)}</span></div><hr>${k.items.map(i=>`<div class="kl"><b>${i.qty} × ${esc(i.name)}</b>${i.opts?`<br>${esc(i.opts)}`:''}${i.note?`<br>!! ${esc(i.note)}`:''}</div>`).join('')}<hr></div>`}
 function reportTicket(title,st,from,to,z){
@@ -425,7 +435,7 @@ async function doZ(){
  z.hash=await sha([z.prevHash,z.n,z.at,st.total,st.n,S.lastHash].join(';'));
  list.forEach(o=>o.zId=z.id);S.closures.push(z);log('clôture Z','Z n° '+z.n+' · '+eur(st.total));save();render();showZ(z);
 }
-function showZ(z){printHtml=reportTicket('CLÔTURE Z n° '+z.n,z.stats,z.from,z.at,z);modal(`<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button></div>${PRINT_HINT}`)}
+function showZ(z){printHtml=reportTicket('CLÔTURE Z n° '+z.n,z.stats,z.from,z.at,z);modal(`<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button></div>${printHint()}`)}
 
 /* ---------- Écrans ---------- */
 const NAV=[['caisse','Caisse'],['tables','Tables'],['cuisine','Cuisine'],['tickets','Tickets'],['rapports','Rapports',1],['reglages','Réglages',1]];
@@ -491,7 +501,7 @@ function vRapports(){
 }
 function vReglages(){
  const st=S.settings,tabs=[['resto','Restaurant et ticket'],['menu','Menu et prix'],['acces','Codes d’accès'],['data','Données']];let b='';
- if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
+ if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
  if(setTab==='menu'){const ps=S.products.filter(p=>p.cat===menuCat);
   b=`<div class="quick" style="margin:0 0 14px">${S.cats.map(c=>`<button class="chip ${c.id===menuCat?'on':''}" data-act="mcat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
   <div style="max-width:860px"><div class="mrow h"><span>Produit</span><span>Prix TTC</span><span>TVA à emporter</span><span>Actif</span></div>${ps.map(p=>`<div class="mrow"><input class="field" data-ch="pname" data-v="${p.id}" value="${esc(p.name)}" aria-label="Nom"><input class="field" inputmode="decimal" data-ch="pprice" data-v="${p.id}" value="${(p.price/100).toFixed(2).replace('.',',')}" aria-label="Prix"><select class="field" data-ch="pvat" data-v="${p.id}" aria-label="TVA à emporter">${[10,5.5,20].map(r=>`<option value="${r}" ${p.vatE===r?'selected':''}>${String(r).replace('.',',')} %</option>`).join('')}</select><input type="checkbox" data-ch="pact" data-v="${p.id}" ${p.active?'checked':''} aria-label="Actif"></div>`).join('')}
@@ -515,10 +525,10 @@ function render(){
 /* ---------- Actions ---------- */
 const ACT={
  pin:v=>{if(v==='C')pin='';else if(v==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=v;
-  if(pin.length===4){const p=S.settings.pins,r=pin===p.patron?'patron':pin===p.staff?'staff':null;pin='';if(r){user={role:r};log('connexion');view='caisse';curId=null;cat=null;save();render();return}toast('Code incorrect')}
+  if(pin.length===4){const p=S.settings.pins,r=pin===p.patron?'patron':pin===p.staff?'staff':null;pin='';if(r){user={role:r};try{localStorage.setItem('sdm-session',JSON.stringify({role:r,at:Date.now()}))}catch(e){};log('connexion');view='caisse';curId=null;cat=null;save();render();return}toast('Code incorrect')}
   render()},
  go:v=>{view=v;cartOpen=false;render()},
- logout:()=>{log('déconnexion');save();user=null;curId=null;render()},
+ logout:()=>{log('déconnexion');save();user=null;try{localStorage.removeItem('sdm-session')}catch(e){};curId=null;render()},
  cat:v=>{cat=v||null;render();$('.prods')?.scrollTo(0,0)},
  prod:v=>{const p=prodById(v);if(!p)return;if(p.price==null)return requirePatron(()=>dishModal('price',p.id),'Fixer le prix de '+p.name);if(p.opts){optP=p;optSel=p.opts.map(g=>g.req?null:0);optModal()}else addItem(p)},
  opt:(v,t)=>{const p=optP;optSel[+t.dataset.g]=+v;if(p.opts.length===1&&p.opts[0].req){close();addItem(p,[p.opts[0].c[+v]]);toast(p.name+' · '+p.opts[0].c[+v][0]+' ajouté')}else optModal()},
@@ -576,7 +586,7 @@ const ACT={
  tview:v=>showTicket(ord(v),true),
  tcancel:v=>requirePatron(()=>{const o=ord(v);modal(`<h3>Annuler le ticket n° ${o.num}</h3><p>Le ticket reste enregistré et apparaît comme annulé dans les rapports. Montant : <b>${eur(o.totals.total)}</b>.</p><label class="f">Motif<input id="cr" class="field" placeholder="Ex. erreur de saisie"></label><div class="mact"><button class="btn ghost" data-act="close">Retour</button><button class="btn red" data-act="tcancelOk" data-v="${o.id}">Annuler le ticket</button></div>`)},'Annuler un ticket'),
  tcancelOk:v=>{const r=$('#cr').value.trim();if(!r)return toast('Indiquez un motif');const o=ord(v);o.status='cancelled';o.cancel={at:Date.now(),by:user.role,reason:r};log('annulation','Ticket '+o.num+' · '+r);close();save();render()},
- zx:()=>{const l=periodList(),last=S.closures.at(-1);printHtml=reportTicket('RAPPORT X',stats(l),last?last.at:(l.length?Math.min(...l.map(o=>o.paidAt)):Date.now()),Date.now());modal(`<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button></div>${PRINT_HINT}`)},
+ zx:()=>{const l=periodList(),last=S.closures.at(-1);printHtml=reportTicket('RAPPORT X',stats(l),last?last.at:(l.length?Math.min(...l.map(o=>o.paidAt)):Date.now()),Date.now());modal(`<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button></div>${printHint()}`)},
  zclose:async()=>{if(user.role!=='patron')return;const open=openOrders().length,l=periodList();if(!l.length)return toast('Aucune vente à clôturer');
   if(await ask('Clôturer la journée ?',`${l.length} ticket(s) seront clôturés pour ${eur(stats(l).total)}. Les tickets clôturés ne peuvent plus être annulés.${open?`<br><b>${open} commande(s) sont encore ouvertes</b> : elles iront sur la prochaine clôture.`:''}`,'Faire la clôture Z'))doZ()},
  zview:v=>showZ(S.closures.find(z=>z.id===v)),
