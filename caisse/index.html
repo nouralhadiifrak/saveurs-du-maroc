@@ -402,9 +402,10 @@ function discModal(){
  const o=cur(),d=o.disc&&o.disc.k===discK?(discK==='%'?o.disc.v:(o.disc.v/100).toFixed(2).replace('.',',')):'';
  modal(`<h3>Remise</h3><div class="seg"><button class="${discK==='%'?'on':''}" data-act="discK" data-v="%">En %</button><button class="${discK==='€'?'on':''}" data-act="discK" data-v="€">En €</button></div><input id="dv" class="field" inputmode="decimal" style="margin-top:12px" placeholder="${discK==='%'?'Ex. 10':'Ex. 2,50'}" value="${d}">${discK==='%'?`<div class="quick">${[5,10,15,20,50,100].map(x=>`<button class="chip" data-act="dq" data-v="${x}">${x} %</button>`).join('')}</div>`:''}<div class="mact">${o.disc?'<button class="btn ghost" data-act="discDel">Retirer la remise</button>':''}<button class="btn ghost" data-act="close">Retour</button><button class="btn gold" data-act="discOk">Appliquer</button></div>`);
 }
+const MIN_CHANGE=5;   // centimes
 function payModal(){
  const o=cur(),s=sums(o),rest=s.rest;
- const amt=pay.inp?C(num(pay.inp)||0):rest,change=pay.m==='cash'&&amt>rest?amt-rest:0;
+ const amt=pay.inp?C(num(pay.inp)||0):rest,change=pay.m==='cash'&&amt-rest>=MIN_CHANGE?amt-rest:0;   // on n'affiche pas un rendu de quelques centimes (ex. 12 € pour 11,99 €)
  const q=[...new Set([rest,Math.ceil(rest/500)*500,Math.ceil(rest/1000)*1000,Math.ceil(rest/2000)*2000,Math.ceil(rest/5000)*5000])].slice(0,5);
  modal(`<div class="payw"><div><h3>Encaissement · ${esc(olabel(o))}</h3><div class="due"><span>Reste à payer</span><b>${eur(rest)}</b></div>
  ${o.payments.length?`<ul class="pays">${o.payments.map((p,i)=>`<li><span>${ML[p.m]}</span><span><b>${eur(p.amt)}</b> <button data-act="pdel" data-v="${i}" aria-label="Retirer ce paiement">×</button></span></li>`).join('')}</ul>`:''}
@@ -561,7 +562,7 @@ const ACT={
   if(amt<=0)return toast('Montant invalide');
   if(pay.m==='cb'&&amt>s.rest)return toast('La carte ne peut pas dépasser le reste à payer');
   const a=Math.min(amt,s.rest);o.payments.push({m:pay.m,amt:a,given:pay.m==='cash'?amt:a,at:Date.now()});
-  if(pay.m==='cash'&&amt>a)o.change=(o.change||0)+amt-a;
+  if(pay.m==='cash'&&amt-a>=MIN_CHANGE)o.change=(o.change||0)+amt-a;
   pay.inp='';save();if(sums(o).rest<=0){close();finalize(o)}else{pay.m='cash';payModal()}},
  payCancel:()=>{close();render()},
  close:()=>close(),
