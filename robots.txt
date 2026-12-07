@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /caisse/
 
 Sitemap: https://saveursdumaroc.online/sitemap.xml

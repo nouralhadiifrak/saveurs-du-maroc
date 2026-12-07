@@ -1,0 +1,12 @@
+{
+  "name": "Caisse Saveurs du Maroc",
+  "short_name": "Caisse SDM",
+  "start_url": "/caisse/",
+  "scope": "/caisse/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f6efe1",
+  "theme_color": "#0f4a32",
+  "lang": "fr",
+  "icons": [{ "src": "/assets/img/favicon.png", "sizes": "128x128", "type": "image/png" }]
+}
