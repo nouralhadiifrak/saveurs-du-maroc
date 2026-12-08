@@ -57,8 +57,8 @@ main{height:calc(100vh - 64px);height:calc(100dvh - 64px)}
 .ctile{position:relative;height:150px;border-radius:20px;overflow:hidden;color:#fff;text-align:left;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
 .ctile:active{transform:scale(.97)}
 .ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ctile::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 62%)}
-.ctile>span{position:relative;z-index:1}
+.ctile::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 65%)}
+.ctile>span{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .ctile .ce{position:absolute;top:12px;right:14px;font-size:52px;line-height:1}
 .ctile .cn{font-size:21px;font-weight:700;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
 .ctile .cc{font-size:13px;opacity:.9}
@@ -257,7 +257,7 @@ async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextE
 /* ---------- Menu (carte Saveurs du Maroc) ---------- */
 // [id, nom, va en cuisine, produits [nom, prix en centimes (null = prix à saisir, produit inactif), description, options, TVA à emporter], note]
 const HOT={n:'Boisson',req:1,c:[['Thé à la menthe',0],['Café',0]]};
-const LOOK={petitdej:['🍳'],tajines:['🍲','/assets/img/recipes/1-tajine-viande-pruneaux-900.webp'],couscous:['🥘','/assets/img/recipes/3-couscous-legumes-900.webp'],bols:['🥣'],pastillas:['🥧'],weekend:['⭐'],accomp:['🥗'],douceurs:['🫓'],desserts:['🍊'],jus:['🧃'],chaudes:['🍵'],fraiches:['🥤']};
+const LOOK={petitdej:['🍳','/caisse/img/petitdej.webp'],tajines:['🍲','/assets/img/recipes/1-tajine-viande-pruneaux-900.webp'],couscous:['🥘','/assets/img/recipes/3-couscous-legumes-900.webp'],bols:['🥣','/caisse/img/bols.webp'],pastillas:['🥧','/caisse/img/pastillas.webp'],weekend:['⭐'],accomp:['🥗','/caisse/img/accomp.webp'],douceurs:['🫓','/caisse/img/douceurs.webp'],desserts:['🍊'],jus:['🧃','/caisse/img/jus.webp'],chaudes:['🍵','/caisse/img/chaudes.webp'],fraiches:['🥤','/caisse/img/fraiches.webp']};
 const PAL=['linear-gradient(145deg,#0f4a32,#0b3d26)','linear-gradient(145deg,#9b2226,#6e1418)','linear-gradient(145deg,#b07d1f,#8a5f12)'];
 const MENU=[
  ['petitdej','Petits-déjeuners',1,[['Mini Beldi',null,'Baghrir, msemen, harcha, Vache qui rit, miel, confiture · thé, jus d’orange, eau'],['Continental',null,'2 œufs au plat, cachir et fromage, olives noires, fromage frais, Vache qui rit · thé, eau'],['Continental Spécial',null,'2 œufs au plat, cachir, fromage, olives, fromage frais, yaourt granola, pancake, pain complet · thé, jus d’orange, eau'],['Reghifa Spécial',null,'Msemen farci œufs et fromage, cachir, tomates cerises, crackers, fruits secs · thé, jus d’orange, eau'],['Français',null,'Croissant, pain au chocolat, pain aux raisins, pain de mie grillé, beurre, confiture, miel, pâte à tartiner, yaourt granola · eau',[HOT]],['Amsterdam',null,'Tartines aux œufs brouillés, omelette, salade de fruits, yaourt granola, crudités, olives, pancake chocolat · thé, jus d’orange, eau'],['Beldi',null,'Baghrir, msemen, harcha, pancakes, soupe, amlou, fromage frais, confiture, yaourt granola, Vache qui rit · thé, jus d’orange, eau'],['Fassi',null,'Khlii aux œufs, yaourt granola, pruneaux, salade de fruits frais · thé, eau']],'Servis dès 7h · thé, jus et eau compris'],
