@@ -262,11 +262,11 @@ const LOOK={petitdej:['🍳','/caisse/img/petitdej.webp'],tajines:['🍲','/asse
 const PAL=['linear-gradient(145deg,#0f4a32,#0b3d26)','linear-gradient(145deg,#9b2226,#6e1418)','linear-gradient(145deg,#b07d1f,#8a5f12)'];
 const MENU=[
  ['petitdej','Petits-déjeuners',1,[['Mini Beldi',null,'Baghrir, msemen, harcha, Vache qui rit, miel, confiture · thé, jus d’orange, eau'],['Continental',null,'2 œufs au plat, cachir et fromage, olives noires, fromage frais, Vache qui rit · thé, eau'],['Continental Spécial',null,'2 œufs au plat, cachir, fromage, olives, fromage frais, yaourt granola, pancake, pain complet · thé, jus d’orange, eau'],['Reghifa Spécial',null,'Msemen farci œufs et fromage, cachir, tomates cerises, crackers, fruits secs · thé, jus d’orange, eau'],['Français',null,'Croissant, pain au chocolat, pain aux raisins, pain de mie grillé, beurre, confiture, miel, pâte à tartiner, yaourt granola · eau',[HOT]],['Amsterdam',null,'Tartines aux œufs brouillés, omelette, salade de fruits, yaourt granola, crudités, olives, pancake chocolat · thé, jus d’orange, eau'],['Beldi',null,'Baghrir, msemen, harcha, pancakes, soupe, amlou, fromage frais, confiture, yaourt granola, Vache qui rit · thé, jus d’orange, eau'],['Fassi',null,'Khlii aux œufs, yaourt granola, pruneaux, salade de fruits frais · thé, eau']],'Servis dès 7h · thé, jus et eau compris'],
- ['tajines','Tajines',1,[['Tajine de veau blanc',1199,'Pruneaux, œuf, amandes, sésame'],['Tajine de kefta',1199],['Tajine de poulet',999,'Olives, citron confit']],'Frites maison + ½ pain maison inclus'],
- ['couscous','Couscous',1,[['Couscous légumes',999],['Couscous poulet',1099],['Couscous veau',1199],['Couscous double viande',1399],['Couscous royal',1699,'Veau, poulet, merguez']],'Vendredi et samedi'],
+ ['tajines','Tajines',1,[['Tajine de veau blanc',1200,'Pruneaux, œuf, amandes, sésame'],['Tajine de kefta',1200],['Tajine de poulet',1000,'Olives, citron confit']],'Frites maison + ½ pain maison inclus'],
+ ['couscous','Couscous',1,[['Couscous légumes',1000],['Couscous poulet',1100],['Couscous veau',1200],['Couscous double viande',1400],['Couscous royal',1700,'Veau, poulet, merguez']],'Vendredi et samedi'],
  ['pastillas','Pastillas',1,[['Pastilla au poisson',600,'',[{n:'Taille',req:1,abs:1,c:[['1 pers.',0],['2 pers.',600],['4 pers.',1800]]}]],['Pastilla au poulet',500,'',[{n:'Taille',req:1,abs:1,c:[['1 pers.',0],['2 pers.',500],['4 pers.',1500]]}]]],'Sur commande 24 h à l’avance'],
  ['bols','Bol Saveurs',1,[['Harira',500,'Servie avec dattes et thé'],['Bissara',500,'Servie avec un œuf dur']]],
- ['weekend','Plat du weekend',1,[['Rfissa',1499],['Paella',1399],['Sardine',1399]],'Un plat différent chaque weekend'],
+ ['weekend','Plat du weekend',1,[['Rfissa',1500],['Paella',1400],['Sardine',1400]],'Un plat différent chaque weekend'],
  ['accomp','Accompagnements',1,[['Salade marocaine',400,'Tomate, oignon, concombre, poivron'],['Tchakchouka',400,'Poivron grillé, tomate, ail, épices'],['Zaalouk',400,'Aubergine, épices'],['Lentilles',400],['Haricots',400]]],
  ['douceurs','Douceurs maison',1,[['Msemen',200],['Msemen miel / fromage',300],['Msemen farci légumes',300],['Msemen farci kefta',400],['Harcha',200],['Harcha miel / fromage',300],['Petite tranche de pizza',150],['Tranche de pizza maison',250],['Pain',200]]],
  ['desserts','Desserts',0,[['Orange à la cannelle',400],['Pâtisseries orientales (3)',400]]],
@@ -286,6 +286,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=seed();
 if(S.settings.footer==='Merci de votre visite ! Une invitation au voyage…')S.settings.footer='Merci de votre visite !';
 if((S.menuV||0)<3){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=3}
+if(!S.round99){S.products.forEach(p=>{if(p.price!=null&&p.price%100===99)p.price+=1});S.round99=1}
 if(!S.catSwap){const ib=S.cats.findIndex(c=>c.id==='bols'),ip=S.cats.findIndex(c=>c.id==='pastillas');if(ib>-1&&ip>-1&&ip>ib){const [c]=S.cats.splice(ip,1);S.cats.splice(ib,0,c)}S.catSwap=1}
 if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la République';S.settings.addr2='30900 Nîmes';if(!S.settings.phone)S.settings.phone='07 54 09 65 67'}
 const save=(fromSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.error(e);setTimeout(()=>toast('⚠ Mémoire de la tablette pleine : connectez-vous à Internet pour libérer de la place'),0)}if(!fromSync&&typeof scheduleSync==='function')scheduleSync()};
@@ -425,7 +426,7 @@ function optModal(){
 }
 function dishModal(mode,pid){
  const p=pid?prodById(pid):null;
- modal(`<h3>${mode==='new'?'Nouveau plat du weekend':'Prix de « '+esc(p.name)+' »'}</h3>${mode==='new'?'<label class="f">Nom du plat<input id="dn" class="field" placeholder="Ex. Tajine de poisson" autocomplete="off"></label>':''}<label class="f" style="margin-top:10px">Prix TTC (€)<input id="dp" class="field" inputmode="decimal" placeholder="Ex. 13,99" autocomplete="off"></label>${mode==='new'?'':'<p class="muted">Ce prix est enregistré pour les prochaines fois. Il se modifie dans Réglages › Menu et prix.</p>'}<div class="mact"><button class="btn ghost" data-act="close">Retour</button><button class="btn gold" data-act="dishOk" data-m="${mode}" data-v="${pid||''}">${mode==='new'?'Ajouter le plat':'Enregistrer et ajouter'}</button></div>`);
+ modal(`<h3>${mode==='new'?'Nouveau plat du weekend':'Prix de « '+esc(p.name)+' »'}</h3>${mode==='new'?'<label class="f">Nom du plat<input id="dn" class="field" placeholder="Ex. Tajine de poisson" autocomplete="off"></label>':''}<label class="f" style="margin-top:10px">Prix TTC (€)<input id="dp" class="field" inputmode="decimal" placeholder="Ex. 14" autocomplete="off"></label>${mode==='new'?'':'<p class="muted">Ce prix est enregistré pour les prochaines fois. Il se modifie dans Réglages › Menu et prix.</p>'}<div class="mact"><button class="btn ghost" data-act="close">Retour</button><button class="btn gold" data-act="dishOk" data-m="${mode}" data-v="${pid||''}">${mode==='new'?'Ajouter le plat':'Enregistrer et ajouter'}</button></div>`);
  setTimeout(()=>($('#dn')||$('#dp'))?.focus(),50);
 }
 function discModal(){
