@@ -248,7 +248,9 @@ const fdate=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth
 const ftime=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const mins=t=>Math.max(0,Math.round((Date.now()-t)/60000));
 const num=s=>parseFloat(String(s).replace(',','.'));
-const ML={cash:'Espèces',cb:'Carte bancaire',tr:'Titre-restaurant'};
+const ML={cash:'Espèces',cb:'Carte bancaire',tr:'Titre-restaurant'};   // tr gardé pour lire d'anciens tickets
+const PAY_M=['cash','cb'];   // modes proposés à l'encaissement (pas de titres-restaurant)
+const payKeys=st=>Object.keys(ML).filter(k=>PAY_M.includes(k)||st.pay[k]);
 const KS={new:'Nouveau',prep:'En préparation',ready:'Prêt à servir'};
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return 'fnv'+h.toString(16).padStart(8,'0')}}
 
@@ -405,7 +407,7 @@ function reportTicket(title,st,from,to,z){
  <div class="tr big"><span>CA TTC</span><span>${eur(st.total)}</span></div><div class="tr"><span>Total HT</span><span>${eur(st.ht)}</span></div><div class="tr"><span>Total TVA</span><span>${eur(st.tva)}</span></div>
  <div class="tr"><span>Tickets</span><span>${st.n}</span></div><div class="tr"><span>Panier moyen</span><span>${eur(st.n?Math.round(st.total/st.n):0)}</span></div><div class="tr"><span>Remises</span><span>${eur(st.disc)}</span></div><div class="tr"><span>Annulations (${st.canc.n})</span><span>${eur(st.canc.total)}</span></div><hr>
  <table class="tv"><tr><th>TVA</th><th>HT</th><th>TVA</th><th>TTC</th></tr>${Object.entries(st.vr).map(([r,v])=>`<tr><td>${String(r).replace('.',',')} %</td><td>${eur(v.ht)}</td><td>${eur(v.tva)}</td><td>${eur(v.ttc)}</td></tr>`).join('')}</table><hr>
- ${Object.entries(ML).map(([k,l])=>`<div class="tr"><span>${l}</span><span>${eur(st.pay[k]||0)}</span></div>`).join('')}<hr>
+ ${payKeys(st).map(k=>`<div class="tr"><span>${ML[k]}</span><span>${eur(st.pay[k]||0)}</span></div>`).join('')}<hr>
  <div class="tr"><span>Sur place</span><span>${eur(st.types.place)}</span></div><div class="tr"><span>À emporter</span><span>${eur(st.types.emporter)}</span></div><hr>
  ${Object.entries(st.prods).sort((a,b)=>b[1].q-a[1].q).map(([n,v])=>`<div class="tr"><span>${v.q} × ${esc(n)}</span><span>${eur(v.t)}</span></div>`).join('')}<hr>
  ${z?`<div class="tc hash">Clôture n° ${z.n} · tickets ${z.first} à ${z.last}<br>Empreinte ${esc(z.hash.slice(0,20))}</div>`:'<div class="tc">Rapport intermédiaire (non clôturé)</div>'}</div>`;
@@ -430,11 +432,10 @@ function payModal(){
  const q=[...new Set([rest,Math.ceil(rest/500)*500,Math.ceil(rest/1000)*1000,Math.ceil(rest/2000)*2000,Math.ceil(rest/5000)*5000])].slice(0,5);
  modal(`<div class="payw"><div><h3>Encaissement · ${esc(olabel(o))}</h3><div class="due"><span>Reste à payer</span><b>${eur(rest)}</b></div>
  ${o.payments.length?`<ul class="pays">${o.payments.map((p,i)=>`<li><span>${ML[p.m]}</span><span><b>${eur(p.amt)}</b> <button data-act="pdel" data-v="${i}" aria-label="Retirer ce paiement">×</button></span></li>`).join('')}</ul>`:''}
- <div class="seg">${Object.entries(ML).map(([k,l])=>`<button class="${pay.m===k?'on':''}" data-act="payM" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="seg">${PAY_M.map(k=>`<button class="${pay.m===k?'on':''}" data-act="payM" data-v="${k}">${ML[k]}</button>`).join('')}</div>
  ${pay.m==='cash'?`<div class="quick">${q.map(x=>`<button class="chip" data-act="pq" data-v="${x}">${x===rest?'Exact':eur(x)}</button>`).join('')}</div>`:''}
  <div class="amt"><span>${pay.m==='cash'?'Montant reçu':'Montant payé'}</span><b>${eur(amt)}</b></div>
  ${change?`<div class="change"><span>Rendu monnaie</span><b>${eur(change)}</b></div>`:''}
- ${pay.m==='tr'&&amt>rest?'<p class="warn">Pas de rendu de monnaie sur un titre-restaurant : le montant sera limité au reste à payer.</p>':''}
  ${pay.m!=='cash'?'<p class="hint">Pour un paiement en plusieurs fois, tapez le montant partiel puis validez.</p>':''}</div>
  <div><div class="pad">${[1,2,3,4,5,6,7,8,9,',',0,'⌫'].map(k=>`<button class="key" data-act="pk" data-v="${k}">${k}</button>`).join('')}</div>
  <div class="mact"><button class="btn ghost" data-act="payCancel">Retour</button><button class="btn gold big" data-act="payOk">Valider ${eur(Math.min(amt,rest))}</button></div></div></div>`,'wide');
@@ -498,7 +499,7 @@ function vTickets(){
  ${list.length?`<div class="box"><table class="list stack"><thead><tr><th>N°</th><th>Date</th><th>Commande</th><th>Paiement</th><th class="num">Total</th><th>Statut</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td><b>${o.num}</b></td><td>${fdate(o.paidAt)}</td><td>${esc(olabel(o))}</td><td>${[...new Set(o.payments.map(p=>ML[p.m]))].join(' + ')}</td><td class="num"><b>${eur(o.totals.total)}</b></td><td>${o.status==='cancelled'?`<span class="tag x">Annulé</span>`:o.zId?'<span class="tag">Clôturé</span>':'<span class="tag">Payé</span>'}</td><td><div class="ac"><button class="btn small ghost" data-act="tview" data-v="${o.id}">Voir</button>${o.status==='paid'&&!o.zId?`<button class="btn small ghost" data-act="tcancel" data-v="${o.id}">Annuler</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun ticket pour l’instant.</p>'}</div>`;
 }
 function reportView(st,noKpi){
- const pays=Object.entries(ML).map(([k,l])=>[l,st.pay[k]||0]),mx=Math.max(1,...pays.map(p=>p[1])),tmx=Math.max(1,st.types.place,st.types.emporter);
+ const pays=payKeys(st).map(k=>[ML[k],st.pay[k]||0]),mx=Math.max(1,...pays.map(p=>p[1])),tmx=Math.max(1,st.types.place,st.types.emporter);
  const prods=Object.entries(st.prods).sort((a,b)=>b[1].t-a[1].t).slice(0,12);
  return `${noKpi?'':`<div class="kpis"><div class="kpi"><span>Chiffre d’affaires TTC</span><b>${eur(st.total)}</b></div><div class="kpi alt"><span>Tickets</span><b>${st.n}</b></div><div class="kpi alt"><span>Panier moyen</span><b>${eur(st.n?Math.round(st.total/st.n):0)}</b></div><div class="kpi alt"><span>TVA collectée</span><b>${eur(st.tva)}</b></div></div>`}
  <div class="cols"><div class="panel"><h4>Par mode de paiement</h4>${pays.map(([l,v])=>`<div class="bar"><span>${l}</span><span class="tr2"><i style="width:${v/mx*100}%"></i></span><b>${eur(v)}</b></div>`).join('')}<h4 style="margin-top:18px">Sur place / à emporter</h4>${[['Sur place',st.types.place],['À emporter',st.types.emporter]].map(([l,v])=>`<div class="bar"><span>${l}</span><span class="tr2"><i style="width:${v/tmx*100}%"></i></span><b>${eur(v)}</b></div>`).join('')}</div>
@@ -833,7 +834,7 @@ async function demo(){
  const end=Date.now()-20*60000;let t=end-5*3600000;const step=(end-t)/combos.length;
  for(const [i,c] of combos.entries()){
   const type=i%3===2?'emporter':'place',o={id:uid(),type,table:type==='place'?(i%10)+1:null,client:'',items:mk(c,true),disc:null,status:'open',createdAt:t-25*60000,user:'staff',payments:[]};
-  const s=sums(o);o.payments=[{m:['cb','cash','cb','tr'][i%4],amt:s.total,given:s.total,at:t}];S.orders.push(o);
+  const s=sums(o);o.payments=[{m:['cb','cash','cb','cash'][i%4],amt:s.total,given:s.total,at:t}];S.orders.push(o);
   await closeSale(o,Math.round(t),i%2?'staff':'patron');t+=step;
  }
  const a={id:uid(),type:'place',table:4,client:'',items:mk([['Couscous royal',2],['Salade marocaine',1],['Thé grand',1]],true),disc:null,status:'open',createdAt:Date.now()-12*60000,user:'staff',payments:[]};
