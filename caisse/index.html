@@ -186,6 +186,10 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 .kpi span{font-size:13px;opacity:.85}.kpi b{display:block;font-size:clamp(24px,3vw,34px);white-space:nowrap;line-height:1.15}
 .kpi.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.kpi.alt b{color:var(--g)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.strow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}
+.stnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stnav b{font-size:18px;color:var(--g);min-width:12ch;text-align:center}.stnav .btn{min-width:52px;font-size:22px}
+.kpi small{display:block;font-size:13px;margin-top:4px;opacity:.9}.kpi .up{color:#2f855a;font-weight:700}.kpi .down{color:#c53030;font-weight:700}.kpi:not(.alt) .up{color:#a7f3c0}.kpi:not(.alt) .down{color:#fecaca}
+.chartw{overflow-x:auto}.chartw svg{display:block}.chartw .cl{font-size:11px;fill:var(--mut)}.chartw .cv{font-size:12px;font-weight:700;fill:var(--ink)}.chartw .cb[data-act]{cursor:pointer}.chartw .cb:hover path{fill:var(--g)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .panel h4{margin:0 0 10px;font-size:17px;color:var(--g)}
 .bar{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0;font-size:14px}
@@ -257,8 +261,8 @@ const MENU=[
  ['petitdej','Petits-déjeuners',1,[['Mini Beldi',null,'Baghrir, msemen, harcha, Vache qui rit, miel, confiture · thé, jus d’orange, eau'],['Continental',null,'2 œufs au plat, cachir et fromage, olives noires, fromage frais, Vache qui rit · thé, eau'],['Continental Spécial',null,'2 œufs au plat, cachir, fromage, olives, fromage frais, yaourt granola, pancake, pain complet · thé, jus d’orange, eau'],['Reghifa Spécial',null,'Msemen farci œufs et fromage, cachir, tomates cerises, crackers, fruits secs · thé, jus d’orange, eau'],['Français',null,'Croissant, pain au chocolat, pain aux raisins, pain de mie grillé, beurre, confiture, miel, pâte à tartiner, yaourt granola · eau',[HOT]],['Amsterdam',null,'Tartines aux œufs brouillés, omelette, salade de fruits, yaourt granola, crudités, olives, pancake chocolat · thé, jus d’orange, eau'],['Beldi',null,'Baghrir, msemen, harcha, pancakes, soupe, amlou, fromage frais, confiture, yaourt granola, Vache qui rit · thé, jus d’orange, eau'],['Fassi',null,'Khlii aux œufs, yaourt granola, pruneaux, salade de fruits frais · thé, eau']],'Servis dès 7h · thé, jus et eau compris'],
  ['tajines','Tajines',1,[['Tajine de veau blanc',1199,'Pruneaux, œuf, amandes, sésame'],['Tajine de kefta',1199],['Tajine de poulet',999,'Olives, citron confit']],'Frites maison + ½ pain maison inclus'],
  ['couscous','Couscous',1,[['Couscous légumes',999],['Couscous poulet',1099],['Couscous veau',1199],['Couscous double viande',1399],['Couscous royal',1699,'Veau, poulet, merguez']],'Vendredi et samedi'],
- ['bols','Bol Saveurs',1,[['Harira',500,'Servie avec dattes et thé'],['Bissara',500,'Servie avec un œuf dur']]],
  ['pastillas','Pastillas',1,[['Pastilla au poisson',600,'',[{n:'Taille',req:1,abs:1,c:[['1 pers.',0],['2 pers.',600],['4 pers.',1800]]}]],['Pastilla au poulet',500,'',[{n:'Taille',req:1,abs:1,c:[['1 pers.',0],['2 pers.',500],['4 pers.',1500]]}]]],'Sur commande 24 h à l’avance'],
+ ['bols','Bol Saveurs',1,[['Harira',500,'Servie avec dattes et thé'],['Bissara',500,'Servie avec un œuf dur']]],
  ['weekend','Plat du weekend',1,[['Rfissa',1499],['Paella',1399],['Sardine',1399]],'Un plat différent chaque weekend'],
  ['accomp','Accompagnements',1,[['Salade marocaine',400,'Tomate, oignon, concombre, poivron'],['Tchakchouka',400,'Poivron grillé, tomate, ail, épices'],['Zaalouk',400,'Aubergine, épices'],['Lentilles',400],['Haricots',400]]],
  ['douceurs','Douceurs maison',1,[['Msemen',200],['Msemen miel / fromage',300],['Msemen farci légumes',300],['Msemen farci kefta',400],['Harcha',200],['Harcha miel / fromage',300],['Petite tranche de pizza',150],['Tranche de pizza maison',250],['Pain',200]]],
@@ -279,6 +283,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=seed();
 if(S.settings.footer==='Merci de votre visite ! Une invitation au voyage…')S.settings.footer='Merci de votre visite !';
 if((S.menuV||0)<3){const s=seed();S.cats=s.cats;S.products=s.products;S.menuV=3}
+if(!S.catSwap){const ib=S.cats.findIndex(c=>c.id==='bols'),ip=S.cats.findIndex(c=>c.id==='pastillas');if(ib>-1&&ip>-1&&ip>ib){const [c]=S.cats.splice(ip,1);S.cats.splice(ib,0,c)}S.catSwap=1}
 if(S.settings.addr1==='33 rue de la République'){S.settings.addr1='13 rue de la République';S.settings.addr2='30900 Nîmes';if(!S.settings.phone)S.settings.phone='07 54 09 65 67'}
 const save=(fromSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.error(e);setTimeout(()=>toast('⚠ Mémoire de la tablette pleine : connectez-vous à Internet pour libérer de la place'),0)}if(!fromSync&&typeof scheduleSync==='function')scheduleSync()};
 
@@ -492,19 +497,68 @@ function vTickets(){
  return `<div class="pagew"><div class="row"><div><h2 class="ttl">Tickets</h2><p class="muted">Les tickets ne peuvent pas être modifiés ni supprimés.${SY.linked?' La tablette garde '+KEEP_DAYS+' jours de tickets clôturés ; les plus anciens restent enregistrés en ligne.':''} Le patron peut les annuler avec un motif, avant la clôture Z.</p></div></div>
  ${list.length?`<div class="box"><table class="list stack"><thead><tr><th>N°</th><th>Date</th><th>Commande</th><th>Paiement</th><th class="num">Total</th><th>Statut</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td><b>${o.num}</b></td><td>${fdate(o.paidAt)}</td><td>${esc(olabel(o))}</td><td>${[...new Set(o.payments.map(p=>ML[p.m]))].join(' + ')}</td><td class="num"><b>${eur(o.totals.total)}</b></td><td>${o.status==='cancelled'?`<span class="tag x">Annulé</span>`:o.zId?'<span class="tag">Clôturé</span>':'<span class="tag">Payé</span>'}</td><td><div class="ac"><button class="btn small ghost" data-act="tview" data-v="${o.id}">Voir</button>${o.status==='paid'&&!o.zId?`<button class="btn small ghost" data-act="tcancel" data-v="${o.id}">Annuler</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun ticket pour l’instant.</p>'}</div>`;
 }
-function reportView(st){
+function reportView(st,noKpi){
  const pays=Object.entries(ML).map(([k,l])=>[l,st.pay[k]||0]),mx=Math.max(1,...pays.map(p=>p[1])),tmx=Math.max(1,st.types.place,st.types.emporter);
  const prods=Object.entries(st.prods).sort((a,b)=>b[1].t-a[1].t).slice(0,12);
- return `<div class="kpis"><div class="kpi"><span>Chiffre d’affaires TTC</span><b>${eur(st.total)}</b></div><div class="kpi alt"><span>Tickets</span><b>${st.n}</b></div><div class="kpi alt"><span>Panier moyen</span><b>${eur(st.n?Math.round(st.total/st.n):0)}</b></div><div class="kpi alt"><span>TVA collectée</span><b>${eur(st.tva)}</b></div></div>
+ return `${noKpi?'':`<div class="kpis"><div class="kpi"><span>Chiffre d’affaires TTC</span><b>${eur(st.total)}</b></div><div class="kpi alt"><span>Tickets</span><b>${st.n}</b></div><div class="kpi alt"><span>Panier moyen</span><b>${eur(st.n?Math.round(st.total/st.n):0)}</b></div><div class="kpi alt"><span>TVA collectée</span><b>${eur(st.tva)}</b></div></div>`}
  <div class="cols"><div class="panel"><h4>Par mode de paiement</h4>${pays.map(([l,v])=>`<div class="bar"><span>${l}</span><span class="tr2"><i style="width:${v/mx*100}%"></i></span><b>${eur(v)}</b></div>`).join('')}<h4 style="margin-top:18px">Sur place / à emporter</h4>${[['Sur place',st.types.place],['À emporter',st.types.emporter]].map(([l,v])=>`<div class="bar"><span>${l}</span><span class="tr2"><i style="width:${v/tmx*100}%"></i></span><b>${eur(v)}</b></div>`).join('')}</div>
  <div class="panel"><h4>TVA</h4><table><tr><th>Taux</th><th>HT</th><th>TVA</th><th>TTC</th></tr>${Object.entries(st.vr).map(([r,v])=>`<tr><td>${String(r).replace('.',',')} %</td><td>${eur(v.ht)}</td><td>${eur(v.tva)}</td><td>${eur(v.ttc)}</td></tr>`).join('')||'<tr><td colspan="4">Aucune vente</td></tr>'}<tr><td><b>Total</b></td><td><b>${eur(st.ht)}</b></td><td><b>${eur(st.tva)}</b></td><td><b>${eur(st.total)}</b></td></tr></table><p class="muted" style="margin-top:10px;font-size:14px">Remises : ${eur(st.disc)} · Annulations : ${st.canc.n} (${eur(st.canc.total)})</p></div>
  <div class="panel"><h4>Meilleures ventes</h4><table><tr><th>Produit</th><th>Qté</th><th>Total</th></tr>${prods.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.q}</td><td>${eur(v.t)}</td></tr>`).join('')||'<tr><td colspan="3">Aucune vente</td></tr>'}</table></div></div>`;
 }
+/* ---------- Statistiques jour / semaine / mois ----------
+   Tickets gardés sur la tablette + ceux enregistrés en ligne (Supabase) pour la période. */
+let rTab='x',stP='day',stD=Date.now();const stCache={};
+const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+function periodRange(p,t){const d=new Date(t);d.setHours(0,0,0,0);
+ if(p==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7))}else if(p==='month')d.setDate(1);
+ const e=new Date(d);if(p==='day')e.setDate(e.getDate()+1);else if(p==='week')e.setDate(e.getDate()+7);else e.setMonth(e.getMonth()+1);
+ return [d.getTime(),e.getTime()]}
+function shiftPeriod(p,t,n){const d=new Date(t);if(p==='day')d.setDate(d.getDate()+n);else if(p==='week')d.setDate(d.getDate()+7*n);else{d.setDate(1);d.setMonth(d.getMonth()+n)}return d.getTime()}
+function periodLabel(p,[a,b]){const A=new Date(a),B=new Date(b-1),today=periodRange(p,Date.now())[0]===a;
+ if(p==='day')return (today?'Aujourd’hui · ':'')+JOURS[A.getDay()]+' '+A.getDate()+' '+MOIS[A.getMonth()]+' '+A.getFullYear();
+ if(p==='week')return (today?'Cette semaine · ':'')+'du '+A.getDate()+' '+MC[A.getMonth()]+' au '+B.getDate()+' '+MC[B.getMonth()]+' '+B.getFullYear();
+ return (today?'Ce mois · ':'')+MOIS[A.getMonth()]+' '+A.getFullYear()}
+function localIn([a,b]){return S.orders.filter(o=>(o.status==='paid'||o.status==='cancelled')&&o.paidAt>=a&&o.paidAt<b)}
+function ordersIn(rg){const k=rg.join('-'),c=stCache[k],loc=localIn(rg);
+ if(!c||Date.now()-c.at>60000){if(!c?.loading)fetchRange(rg);}
+ if(!c||!c.list)return {list:loc,partial:true,loading:!!sb&&!!sess&&navigator.onLine};
+ const m=new Map(c.list.map(o=>[o.id,o]));loc.forEach(o=>m.set(o.id,o));return {list:[...m.values()],partial:false,loading:false}}
+async function fetchRange(rg){const k=rg.join('-');
+ if(!sb||!sess||!SY.linked||!navigator.onLine){stCache[k]={at:Date.now(),list:null};return}
+ stCache[k]={...(stCache[k]||{}),loading:true};
+ try{const out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from('orders').select('data').in('status',['paid','cancelled']).gte('paid_at',iso(rg[0])).lt('paid_at',iso(rg[1])).order('paid_at').range(i,i+999);if(error)throw error;out.push(...data.map(x=>x.data));if(data.length<1000)break}
+  stCache[k]={at:Date.now(),list:out}}catch(e){stCache[k]={at:Date.now(),list:null};console.warn('stats',e)}
+ if(user&&view==='rapports'&&rTab==='stats'&&$('#modal').hidden)render()}
+function buckets(p,rg,list){const paid=list.filter(o=>o.status==='paid');let b;
+ if(p==='day'){b=[...Array(24)].map((_,h)=>({l:h+'h',full:h+'h – '+(h+1)+'h',v:0,n:0}));paid.forEach(o=>{const x=b[new Date(o.paidAt).getHours()];x.v+=o.totals.total;x.n++});
+  let i=b.findIndex(x=>x.n),j=b.length-1-[...b].reverse().findIndex(x=>x.n);if(i<0){i=7;j=23}b=b.slice(Math.min(i,7),Math.max(j,22)+1)}
+ else{const n=Math.round((rg[1]-rg[0])/864e5);b=[...Array(n)].map((_,k)=>{const d=new Date(rg[0]);d.setDate(d.getDate()+k);return {l:p==='week'?JOURS[d.getDay()]+' '+d.getDate():String(d.getDate()),full:JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()],v:0,n:0,t:d.getTime()}});
+  paid.forEach(o=>{const d=new Date(o.paidAt);d.setHours(0,0,0,0);const k=Math.round((d-rg[0])/864e5);if(b[k]){b[k].v+=o.totals.total;b[k].n++}})}
+ return b}
+function chartSvg(b,p){const W=Math.max(320,b.length*(p==='month'?26:p==='week'?90:44)),H=190,pl=8,pb=26,pt=22,mx=Math.max(1,...b.map(x=>x.v)),bw=(W-pl*2)/b.length,best=b.reduce((a,x)=>x.v>a.v?x:a,b[0]);
+ return `<div class="chartw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W,640)}px" role="img" aria-label="Chiffre d’affaires par ${p==='day'?'heure':'jour'}">
+ <line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>
+ ${b.map((x,i)=>{const h=x.v?Math.max(4,(H-pb-pt)*x.v/mx):0,X=pl+i*bw+1,w=Math.max(2,bw-2),Y=H-pb-h;
+  return `<g class="cb"${p!=='day'&&x.t?` data-act="stDay" data-v="${x.t}"`:''}><rect x="${pl+i*bw}" y="${pt-10}" width="${bw}" height="${H-pt+10}" fill="transparent"/>${h?`<path d="M${X},${H-pb}V${Y+4}a4,4 0 0 1 4,-4h${Math.max(0,w-8)}a4,4 0 0 1 4,4V${H-pb}z" fill="${x===best?'var(--g)':'#6f9a84'}"/>`:''}
+  ${x===best&&x.v?`<text x="${X+w/2}" y="${Y-6}" text-anchor="middle" class="cv">${eur(x.v)}</text>`:''}
+  ${(b.length<=16||i%2===0)?`<text x="${X+w/2}" y="${H-8}" text-anchor="middle" class="cl">${x.l}</text>`:''}<title>${x.full} : ${eur(x.v)} · ${x.n} ticket${x.n>1?'s':''}</title></g>`}).join('')}
+ </svg></div>`}
+function pct(a,b){if(!b)return a?'<span class="up">nouveau</span>':'';const v=Math.round((a-b)/b*100);return `<span class="${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(v)} %</span>`}
+function vStats(){const rg=periodRange(stP,stD),prg=periodRange(stP,shiftPeriod(stP,stD,-1)),cur=ordersIn(rg),prev=ordersIn(prg),st=stats(cur.list),ps=stats(prev.list);
+ const b=buckets(stP,rg,cur.list),best=b.reduce((a,x)=>x.v>a.v?x:a,b[0]),cmp={day:'la veille',week:'la semaine d’avant',month:'le mois d’avant'}[stP],isNow=rg[0]===periodRange(stP,Date.now())[0];
+ return `<div class="strow"><div class="seg" style="max-width:420px">${[['day','Jour'],['week','Semaine'],['month','Mois']].map(([k,l])=>`<button class="${stP===k?'on':''}" data-act="stP" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="stnav"><button class="btn ghost" data-act="stNav" data-v="-1" aria-label="Période précédente">‹</button><b>${periodLabel(stP,rg)}</b><button class="btn ghost" data-act="stNav" data-v="1" aria-label="Période suivante" ${isNow?'disabled':''}>›</button>${isNow?'':'<button class="btn small ghost" data-act="stNow">Revenir à aujourd’hui</button>'}</div></div>
+ ${cur.loading?'<p class="muted">Chargement des tickets enregistrés en ligne…</p>':cur.partial&&SY.linked?'<p class="warn">Hors ligne : seuls les tickets gardés sur la tablette (30 derniers jours) sont comptés.</p>':''}
+ <div class="kpis"><div class="kpi"><span>Chiffre d’affaires TTC</span><b>${eur(st.total)}</b><small>${pct(st.total,ps.total)} vs ${cmp} (${eur(ps.total)})</small></div><div class="kpi alt"><span>Tickets</span><b>${st.n}</b><small>${pct(st.n,ps.n)} vs ${cmp}</small></div><div class="kpi alt"><span>Panier moyen</span><b>${eur(st.n?Math.round(st.total/st.n):0)}</b><small>${ps.n?eur(Math.round(ps.total/ps.n))+' '+cmp:'&nbsp;'}</small></div><div class="kpi alt"><span>${stP==='day'?'Heure la plus forte':'Meilleur jour'}</span><b>${best&&best.v?esc(stP==='day'?best.l:best.full.split(' ').slice(0,2).join(' ')):'–'}</b><small>${best&&best.v?eur(best.v):'&nbsp;'}</small></div></div>
+ <div class="panel" style="margin-bottom:14px"><h4>Chiffre d’affaires par ${stP==='day'?'heure':'jour'}</h4>${st.n?chartSvg(b,stP):'<p class="muted">Aucune vente sur cette période.</p>'}${stP!=='day'&&st.n?'<p class="muted" style="font-size:13px;margin:6px 0 0">Touchez un jour pour voir son détail.</p>':''}</div>
+ ${reportView(st,true)}`}
 function vRapports(){
+ if(rTab==='stats')return `<div class="pagew">${rTabs()}${vStats()}</div>`;
  const list=periodList(),st=stats(list),last=S.closures.at(-1),from=last?last.at:(list.length?Math.min(...list.map(o=>o.paidAt)):Date.now()),open=openOrders().length;
- return `<div class="pagew"><div class="row"><div><h2 class="ttl">Journée en cours (rapport X)</h2><p class="muted">Depuis le ${fdate(from)}${open?` · ${open} commande(s) encore ouverte(s)`:''}</p></div><div class="row-r"><button class="btn ghost" data-act="zx">Imprimer le X</button><button class="btn gold" data-act="zclose">Clôture Z</button></div></div>
+ return `<div class="pagew">${rTabs()}<div class="row"><div><h2 class="ttl">Journée en cours (rapport X)</h2><p class="muted">Depuis le ${fdate(from)}${open?` · ${open} commande(s) encore ouverte(s)`:''}</p></div><div class="row-r"><button class="btn ghost" data-act="zx">Imprimer le X</button><button class="btn gold" data-act="zclose">Clôture Z</button></div></div>
  ${reportView(st)}<h3 class="sub">Clôtures Z</h3>${S.closures.length?`<div class="box"><table class="list stack"><thead><tr><th>Z n°</th><th>Date</th><th>Tickets</th><th class="num">CA TTC</th><th></th></tr></thead><tbody>${[...S.closures].reverse().map(z=>`<tr><td><b>${z.n}</b></td><td>${fdate(z.at)}</td><td>${z.first} à ${z.last}</td><td class="num"><b>${eur(z.stats.total)}</b></td><td><div class="ac"><button class="btn small ghost" data-act="zview" data-v="${z.id}">Voir</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucune clôture pour l’instant. Faites une clôture Z à la fin de chaque journée.</p>'}</div>`;
 }
+const rTabs=()=>`<div class="seg" style="max-width:480px;margin-bottom:16px"><button class="${rTab==='x'?'on':''}" data-act="rTab" data-v="x">Journée en cours (X / Z)</button><button class="${rTab==='stats'?'on':''}" data-act="rTab" data-v="stats">Statistiques</button></div>`;
 function vReglages(){
  const st=S.settings,tabs=[['resto','Restaurant et ticket'],['menu','Menu et prix'],['acces','Codes d’accès'],['cloud','En ligne'],['data','Données']];let b='';
  if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
@@ -597,6 +651,11 @@ const ACT={
  zx:()=>{const l=periodList(),last=S.closures.at(-1);printHtml=reportTicket('RAPPORT X',stats(l),last?last.at:(l.length?Math.min(...l.map(o=>o.paidAt)):Date.now()),Date.now());modal(`<div class="tkwrap">${printHtml}</div><div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Imprimer</button></div>${printHint()}`)},
  zclose:async()=>{if(user.role!=='patron')return;const open=openOrders().length,l=periodList();if(!l.length)return toast('Aucune vente à clôturer');
   if(await ask('Clôturer la journée ?',`${l.length} ticket(s) seront clôturés pour ${eur(stats(l).total)}. Les tickets clôturés ne peuvent plus être annulés.${open?`<br><b>${open} commande(s) sont encore ouvertes</b> : elles iront sur la prochaine clôture.`:''}`,'Faire la clôture Z'))doZ()},
+ rTab:v=>{rTab=v;render()},
+ stP:v=>{stP=v;render()},
+ stNav:v=>{stD=shiftPeriod(stP,stD,+v);render()},
+ stNow:()=>{stD=Date.now();render()},
+ stDay:v=>{stP='day';stD=+v;render()},
  zview:v=>showZ(S.closures.find(z=>z.id===v)),
  stab:v=>{setTab=v;render()},
  gocloud:()=>{if(user.role!=='patron')return toast(syncInfo()[1]);view='reglages';setTab='cloud';render()},
