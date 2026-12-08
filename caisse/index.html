@@ -304,7 +304,12 @@ const openOrders=()=>S.orders.filter(o=>o.status==='open'&&o.items.length);
 const periodList=()=>S.orders.filter(o=>(o.status==='paid'||o.status==='cancelled')&&!o.zId);
 
 function newOrder(type=defType,table=null){const o={id:uid(),type,table,client:'',items:[],disc:null,status:'open',createdAt:Date.now(),user:user?.role,payments:[]};S.orders.push(o);curId=o.id;save();return o}
-const rate=(o,i)=>o.type==='place'?10:i.vatE;   // sur place : 10 %, à emporter : taux du produit
+// TVA : réglable dans Réglages › Restaurant et ticket
+//  '20'    : 20 % sur tout (choix actuel du restaurant)
+//  'resto' : taux restauration (sur place 10 %, à emporter : taux de chaque produit)
+//  'none'  : franchise en base de TVA (pas de TVA)
+const vatMode=()=>S.settings.vatMode||'20';
+const rate=(o,i)=>{const m=vatMode();return m==='none'?0:m==='resto'?(o.type==='place'?10:i.vatE):20};
 function sums(o){
  const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0);
  let disc=0;if(o.disc)disc=o.disc.k==='%'?Math.round(sub*o.disc.v/100):Math.min(sub,o.disc.v);
@@ -393,6 +398,7 @@ function ticketHtml(o,dup){
  ${o.items.map(i=>`<div class="tr"><span>${i.qty} × ${esc(i.name)}${i.opts?`<br><small>${esc(i.opts)}</small>`:''}</span><span>${eur(i.price*i.qty)}</span></div>`).join('')}<hr>
  ${t.disc?`<div class="tr"><span>Remise</span><span>−${eur(t.disc)}</span></div>`:''}
  <div class="tr big"><span>TOTAL TTC</span><span>${eur(t.total)}</span></div>
+ ${Object.keys(t.vr).every(k=>+k===0)?'<div class="tc"><small>TVA non applicable, art. 293 B du CGI</small></div>':`<div class="tr"><span>Total HT</span><span>${eur(t.ht)}</span></div>${Object.entries(t.vr).filter(([k])=>+k>0).map(([k,v])=>`<div class="tr"><span>TVA ${String(k).replace('.',',')} %</span><span>${eur(v.tva)}</span></div>`).join('')}`}
  <hr>
  ${o.payments.map(p=>`<div class="tr"><span>${ML[p.m]}</span><span>${eur(p.given||p.amt)}</span></div>`).join('')}${o.change?`<div class="tr"><span>Rendu monnaie</span><span>${eur(o.change)}</span></div>`:''}<hr>
  <div class="tc">${esc(st.footer)}</div><div class="tc hash">Empreinte ${esc(o.hash.slice(0,20))}</div></div>`;
@@ -563,7 +569,7 @@ function vRapports(){
 const rTabs=()=>`<div class="seg" style="max-width:480px;margin-bottom:16px"><button class="${rTab==='x'?'on':''}" data-act="rTab" data-v="x">Journée en cours (X / Z)</button><button class="${rTab==='stats'?'on':''}" data-act="rTab" data-v="stats">Statistiques</button></div>`;
 function vReglages(){
  const st=S.settings,tabs=[['resto','Restaurant et ticket'],['menu','Menu et prix'],['acces','Codes d’accès'],['cloud','En ligne'],['data','Données']];let b='';
- if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
+ if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">TVA<select class="field" data-ch="set" data-k="vatMode"><option value="20" ${vatMode()==='20'?'selected':''}>20 % sur tout</option><option value="resto" ${vatMode()==='resto'?'selected':''}>Taux restauration (10 % sur place)</option><option value="none" ${vatMode()==='none'?'selected':''}>Pas de TVA (franchise en base)</option></select></label><label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
  if(setTab==='menu'){const ps=S.products.filter(p=>p.cat===menuCat);
   b=`<div class="quick" style="margin:0 0 14px">${S.cats.map(c=>`<button class="chip ${c.id===menuCat?'on':''}" data-act="mcat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
   <div style="max-width:860px"><div class="mrow h"><span>Produit</span><span>Prix TTC</span><span>TVA à emporter</span><span>Actif</span></div>${ps.map(p=>`<div class="mrow"><input class="field" data-ch="pname" data-v="${p.id}" value="${esc(p.name)}" aria-label="Nom"><input class="field" inputmode="decimal" data-ch="pprice" data-v="${p.id}" value="${(p.price/100).toFixed(2).replace('.',',')}" aria-label="Prix"><select class="field" data-ch="pvat" data-v="${p.id}" aria-label="TVA à emporter">${[10,5.5,20].map(r=>`<option value="${r}" ${p.vatE===r?'selected':''}>${String(r).replace('.',',')} %</option>`).join('')}</select><input type="checkbox" data-ch="pact" data-v="${p.id}" ${p.active?'checked':''} aria-label="Actif"></div>`).join('')}
