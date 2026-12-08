@@ -461,8 +461,8 @@ function vCaisse(){
  const pending=openOrders().filter(x=>x.id!==curId);
  const pend=pending.length?`<div class="pending"><span>En cours :</span>${pending.map(x=>`<button class="chip" data-act="open" data-v="${x.id}">${esc(olabel(x))} · ${eur(sums(x).total)}</button>`).join('')}</div>`:'';
  let body;
- if(!c){body=`<div class="cgrid">${S.cats.map((x,i)=>{const L=LOOK[x.id]||['🍽️'],n=S.products.filter(p=>p.cat===x.id&&p.active).length;
-   return `<button class="ctile" data-act="cat" data-v="${x.id}" style="background:${PAL[i%PAL.length]}">${L[1]?`<img src="${L[1]}" alt="" loading="lazy">`:''}${L[1]?'':`<span class="ce" aria-hidden="true">${L[0]}</span>`}<span class="cn">${esc(x.name)}</span><span class="cc">${n} produit${n>1?'s':''}</span></button>`}).join('')}</div>`}
+ if(!c){body=`<div class="cgrid">${S.cats.map((x,i)=>{const L=LOOK[x.id]||['🍽️'];
+   return `<button class="ctile" data-act="cat" data-v="${x.id}" style="background:${PAL[i%PAL.length]}">${L[1]?`<img src="${L[1]}" alt="" loading="lazy">`:''}${L[1]?'':`<span class="ce" aria-hidden="true">${L[0]}</span>`}<span class="cn">${esc(x.name)}</span></button>`}).join('')}</div>`}
  else{const tile=p=>`<button class="prod" data-act="prod" data-v="${p.id}"><span class="pn">${esc(p.name)}</span>${p.desc?`<span class="pd">${esc(p.desc)}</span>`:''}${p.price==null?'<span class="pp ask">Prix à fixer</span>':`<span class="pp">${p.opts&&p.opts.some(g=>g.abs)?'<i>dès</i> ':''}${eur(p.price)}${p.opts&&!p.opts.some(g=>g.abs)?' <i>+ choix</i>':''}</span>`}</button>`;
   body=`<div class="phead"><button class="back" data-act="cat" data-v="">← Catégories</button><h2>${esc(c.name)}</h2>${c.note?`<span class="cnote">${esc(c.note)}</span>`:''}</div>
   <div class="grid">${prods.map(p=>c.custom?`<div class="pw">${tile(p)}<button class="pdel" data-act="wdel" data-v="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`:tile(p)).join('')}${c.custom?'<button class="prod add" data-act="wadd"><b>+</b>Ajouter le plat du weekend</button>':''}${!prods.length&&!c.custom?'<p class="empty">Aucun produit actif dans cette catégorie.</p>':''}</div>`}
