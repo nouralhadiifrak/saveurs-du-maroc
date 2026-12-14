@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Caisse SDM">
 <link rel="manifest" href="/caisse/manifest.webmanifest">
-<link rel="icon" href="/assets/img/favicon.png">
-<link rel="apple-touch-icon" href="/assets/img/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +44,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--g)}
 .empty{color:var(--mut);text-align:center;padding:24px 8px}
 
 header.top{height:64px;background:var(--g);color:#fff;display:flex;align-items:center;gap:14px;padding:0 14px;position:sticky;top:0;z-index:5}
-.brand{font:28px Lobster,cursive;color:var(--gold2);white-space:nowrap}
+.brand{flex:none;line-height:0}.brand img{height:50px;width:auto;display:block}
 nav{display:flex;gap:4px;flex:1;overflow-x:auto}
 .nav{flex:none;min-height:44px;padding:0 14px;border-radius:10px;color:#e3ece6;font-weight:500;white-space:nowrap}
 .nav.on{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
@@ -110,7 +110,7 @@ main{height:calc(100vh - 64px);height:calc(100dvh - 64px)}
 
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background-color:var(--g);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e0a82e' stroke-opacity='.22' stroke-width='1.5'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E")}
 .lcard{background:var(--card);border-radius:24px;padding:28px;width:min(360px,100%);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:6px solid var(--gold)}
-.logo{font:46px/1 Lobster,cursive;color:var(--g)}
+.logo{background:var(--g);border-radius:16px;padding:16px 20px;line-height:0}.logo img{width:100%;max-width:240px;height:auto;margin:0 auto;display:block}
 .lcard p{margin:12px 0 0;color:var(--mut)}
 .dots{display:flex;justify-content:center;gap:14px;margin:14px 0 20px}
 .dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--g)}.dots .on{background:var(--g)}
@@ -221,7 +221,7 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
  .cart{position:fixed;left:0;right:0;bottom:0;height:78px;border-left:0;border-top:3px solid var(--gold);z-index:6;transition:height .25s;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
  .cart.open{height:calc(100dvh - 64px)}
  .chead{cursor:pointer;min-height:75px}.chead .ctot{display:block}   /* téléphone : panier replié, on garde le total visible */
- .brand{font-size:22px}.who span{display:none}
+ .brand img{height:42px}.who span{display:none}
 }
 @media(max-width:640px){.payw{grid-template-columns:1fr}.brand{display:none}.mrow{grid-template-columns:minmax(0,1fr) 80px 90px 44px}}
 @media(max-width:600px){table.list{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);white-space:normal}.stack td:empty{display:none}.list .ac{justify-content:flex-start}}
@@ -231,7 +231,7 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="app"><div class="login"><div class="lcard"><div class="logo">Saveurs<br>du Maroc</div><p>Chargement de la caisse…</p></div></div></div>
+<div id="app"><div class="login"><div class="lcard"><div class="logo"><img src="/assets/img/logo-saveurs.webp" alt="Saveurs du Maroc"></div><p>Chargement de la caisse…</p></div></div></div>
 <div id="modal" class="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 <div id="print"></div>
@@ -464,9 +464,9 @@ function showZ(z){printHtml=reportTicket('CLÔTURE Z n° '+z.n,z.stats,z.from,z.
 const NAV=[['caisse','Caisse'],['tables','Tables'],['cuisine','Cuisine'],['tickets','Tickets'],['rapports','Rapports',1],['reglages','Réglages',1]];
 function header(){
  const nk=S.kitchen.filter(k=>k.status!=='done').length;
- return `<header class="top"><div class="brand">Saveurs du Maroc</div><nav>${NAV.filter(n=>!n[2]||user.role==='patron').map(([k,l])=>`<button class="nav ${view===k?'on':''}" data-act="go" data-v="${k}">${l}${k==='cuisine'&&nk?`<b class="badge">${nk}</b>`:''}</button>`).join('')}</nav><div class="who">${syncPill()}<span>${user.role==='patron'?'Patron':'Employé'}</span><button class="btn small ghostw" data-act="logout">Quitter</button></div></header>`;
+ return `<header class="top"><div class="brand"><img src="/assets/img/logo-saveurs.webp" alt="Saveurs du Maroc"></div><nav>${NAV.filter(n=>!n[2]||user.role==='patron').map(([k,l])=>`<button class="nav ${view===k?'on':''}" data-act="go" data-v="${k}">${l}${k==='cuisine'&&nk?`<b class="badge">${nk}</b>`:''}</button>`).join('')}</nav><div class="who">${syncPill()}<span>${user.role==='patron'?'Patron':'Employé'}</span><button class="btn small ghostw" data-act="logout">Quitter</button></div></header>`;
 }
-function vLogin(){return `<div class="login"><div class="lcard"><div class="logo">Saveurs<br>du Maroc</div><p>Entrez votre code</p><div class="dots">${[0,1,2,3].map(i=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button class="key" data-act="pin" data-v="${k}">${k}</button>`).join('')}</div><p class="hint">Démo : patron 1234 · employé 0000</p></div></div>`}
+function vLogin(){return `<div class="login"><div class="lcard"><div class="logo"><img src="/assets/img/logo-saveurs.webp" alt="Saveurs du Maroc"></div><p>Entrez votre code</p><div class="dots">${[0,1,2,3].map(i=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button class="key" data-act="pin" data-v="${k}">${k}</button>`).join('')}</div><p class="hint">Démo : patron 1234 · employé 0000</p></div></div>`}
 function vCaisse(){
  const o=cur(),c=cat?S.cats.find(x=>x.id===cat):null,prods=S.products.filter(p=>p.cat===cat&&p.active);
  const pending=openOrders().filter(x=>x.id!==curId);
