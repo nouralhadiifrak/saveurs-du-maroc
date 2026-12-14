@@ -260,9 +260,6 @@ a.tb-item:hover { color: var(--gold-soft); }
 .hero-media .tea svg { width: 34px; height: 34px; color: var(--gold); flex: none; }
 .hero-media .tea strong { font-family: var(--font-kufi); color: var(--gold-soft); letter-spacing: .06em; font-weight: 600; display: block; font-size: .85rem; text-transform: uppercase; }
 @keyframes float { 50% { transform: translateY(-8px); } }
-.lantern { position: absolute; top: 112px; width: 54px; z-index: 1; transform-origin: 50% 0; animation: swing 5.5s ease-in-out infinite; pointer-events: none; }
-.lantern.l1 { left: 37%; } .lantern.l2 { right: 5%; width: 40px; animation-duration: 6.8s; animation-delay: -2s; }
-.lantern svg { width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(255, 190, 90, .6)); }
 @keyframes swing { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg); } }
 .scroll-hint { position: absolute; left: 50%; bottom: 26px; z-index: 3; transform: translateX(-50%); width: 26px; height: 42px; border: 1.5px solid rgba(227, 199, 126, .7); border-radius: 14px; }
 .scroll-hint::after { content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--gold-soft); animation: wheel 1.8s infinite; }
@@ -275,8 +272,7 @@ a.tb-item:hover { color: var(--gold-soft); }
   .hero-media { margin: 0 -16px; order: -1; }
   .hero-media .tea { left: 50%; bottom: -6px; transform: translateX(-50%); animation: none; white-space: nowrap; font-size: .9rem; }
   .hero-media { margin-bottom: 26px; }
-  .lantern { display: none; }
-  .scroll-hint { display: none; }
+    .scroll-hint { display: none; }
 }
 
 /* ---------- marquee ---------- */

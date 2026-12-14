@@ -142,38 +142,38 @@
     { img: '4-tajine-kefta', price: '11,99', fr: ['Tajine de kefta', 'Boulettes de viande épicées · frites et ½ pain maison'], en: ['Kefta tajine', 'Spiced meatballs · homemade fries and bread'] }
   ];
   var MENU = [
-    { id: 'tajines', icon: 'i-tajine', ar: 'طواجن', fr: 'Tajines', en: 'Tajines', note: { fr: 'Frites maison et ½ pain maison inclus', en: 'Homemade fries and half a homemade loaf included' }, items: [
+    { id: 'tajines', icon: 'i-tajine', fr: 'Tajines', en: 'Tajines', note: { fr: 'Frites maison et ½ pain maison inclus', en: 'Homemade fries and half a homemade loaf included' }, items: [
       ['Tajine de veau blanc', 'Veal tajine', '11,99', 'Pruneaux, œuf, amandes, sésame', 'Prunes, egg, almonds, sesame'],
       ['Tajine de kefta', 'Kefta (spiced meatball) tajine', '11,99'],
       ['Tajine de poulet', 'Chicken tajine', '9,99', 'Olives, citron confit', 'Olives, preserved lemon'] ] },
-    { id: 'couscous', icon: 'i-couscous', ar: 'كسكس', fr: 'Couscous', en: 'Couscous', note: { fr: 'Tous les vendredis et samedis', en: 'Every Friday and Saturday' }, items: [
+    { id: 'couscous', icon: 'i-couscous', fr: 'Couscous', en: 'Couscous', note: { fr: 'Tous les vendredis et samedis', en: 'Every Friday and Saturday' }, items: [
       ['Couscous légumes', 'Vegetable couscous', '9,99'], ['Couscous poulet', 'Chicken couscous', '10,99'], ['Couscous veau', 'Veal couscous', '11,99'],
       ['Couscous double viande', 'Two-meat couscous', '13,99'], ['Couscous royal', 'Royal couscous', '16,99', 'Veau, poulet, merguez', 'Veal, chicken, merguez'] ] },
-    { id: 'bols', icon: 'i-bowl', ar: 'حساء', fr: 'Bol Saveurs', en: 'Soups', items: [
+    { id: 'bols', icon: 'i-bowl', fr: 'Bol Saveurs', en: 'Soups', items: [
       ['Harira', 'Harira (tomato, lentil & chickpea soup)', '5', 'Servie avec dattes et thé', 'Served with dates and tea'],
       ['Bissara', 'Bissara (split pea soup)', '5', 'Servie avec un œuf dur', 'Served with a boiled egg'] ] },
-    { id: 'pastillas', icon: 'i-pie', ar: 'بسطيلة', fr: 'Pastillas', en: 'Pastillas', order: true, note: { fr: 'Sur commande, 24 h à l\'avance', en: 'To order, 24 hours in advance' }, items: [
+    { id: 'pastillas', icon: 'i-pie', fr: 'Pastillas', en: 'Pastillas', order: true, note: { fr: 'Sur commande, 24 h à l\'avance', en: 'To order, 24 hours in advance' }, items: [
       ['Pastilla au poisson · 1 pers.', 'Fish pastilla · 1 person', '6'], ['Pastilla au poisson · 2 pers.', 'Fish pastilla · 2 people', '12'], ['Pastilla au poisson · 4 pers.', 'Fish pastilla · 4 people', '24'],
       ['Pastilla au poulet · 1 pers.', 'Chicken pastilla · 1 person', '5'], ['Pastilla au poulet · 2 pers.', 'Chicken pastilla · 2 people', '10'], ['Pastilla au poulet · 4 pers.', 'Chicken pastilla · 4 people', '20'] ] },
-    { id: 'weekend', icon: 'i-tajine', ar: 'نهاية الأسبوع', fr: 'Plat du weekend', en: 'Weekend specials', note: { fr: 'Un plat différent chaque weekend', en: 'A different dish every weekend' }, items: [
+    { id: 'weekend', icon: 'i-tajine', fr: 'Plat du weekend', en: 'Weekend specials', note: { fr: 'Un plat différent chaque weekend', en: 'A different dish every weekend' }, items: [
       ['Rfissa', 'Rfissa', '14,99'], ['Paella', 'Paella', '13,99'], ['Sardine', 'Sardines', '13,99'] ] },
-    { id: 'accomp', icon: 'i-leaf', ar: 'سلطات', fr: 'Accompagnements', en: 'Sides & salads', items: [
+    { id: 'accomp', icon: 'i-leaf', fr: 'Accompagnements', en: 'Sides & salads', items: [
       ['Salade marocaine', 'Moroccan salad', '4', 'Tomate, oignon, concombre, poivron', 'Tomato, onion, cucumber, pepper'],
       ['Tchakchouka', 'Tchakchouka', '4', 'Poivron grillé, tomate, ail, épices', 'Grilled pepper, tomato, garlic, spices'],
       ['Zaalouk', 'Zaalouk', '4', 'Aubergine, épices', 'Aubergine, spices'],
       ['Lentilles', 'Lentils', '4'], ['Haricots', 'White beans', '4'] ] },
-    { id: 'douceurs', icon: 'i-bread', ar: 'مسمن', fr: 'Douceurs maison', en: 'Homemade breads & treats', items: [
+    { id: 'douceurs', icon: 'i-bread', fr: 'Douceurs maison', en: 'Homemade breads & treats', items: [
       ['Msemen', 'Msemen (flaky flatbread)', '2'], ['Msemen miel / fromage', 'Msemen with honey / cheese', '3'],
       ['Msemen farci légumes', 'Msemen stuffed with vegetables', '3'], ['Msemen farci kefta', 'Msemen stuffed with kefta', '4'],
       ['Harcha', 'Harcha (semolina flatbread)', '2'], ['Harcha miel / fromage', 'Harcha with honey / cheese', '3'],
       ['Petite tranche de pizza', 'Small pizza slice', '1,50'], ['Tranche de pizza maison', 'Homemade pizza slice', '2,50'], ['Pain', 'Bread', '2'] ] },
-    { id: 'desserts', icon: 'i-sweet', ar: 'حلويات', fr: 'Desserts', en: 'Desserts', items: [
+    { id: 'desserts', icon: 'i-sweet', fr: 'Desserts', en: 'Desserts', items: [
       ['Orange à la cannelle', 'Orange with cinnamon', '4'], ['Pâtisseries orientales (3 pièces)', 'Oriental pastries (3 pieces)', '4'] ] },
-    { id: 'jus', icon: 'i-cup', ar: 'عصائر', fr: 'Jus frais', en: 'Fresh juices', items: [
+    { id: 'jus', icon: 'i-cup', fr: 'Jus frais', en: 'Fresh juices', items: [
       ['Orange', 'Orange', '4'], ['Pomme', 'Apple', '4'], ['Banane', 'Banana', '4'], ['Avocat', 'Avocado', '4'], ['De saison', 'Seasonal', '4'] ] },
-    { id: 'chaudes', icon: 'i-tea', ar: 'أتاي', fr: 'Boissons chaudes', en: 'Hot drinks', items: [
+    { id: 'chaudes', icon: 'i-tea', fr: 'Boissons chaudes', en: 'Hot drinks', items: [
       ['Café', 'Coffee', '1,50'], ['Thé à la menthe · petit', 'Mint tea · small', '2,50'], ['Thé à la menthe · moyen', 'Mint tea · medium', '3,50'], ['Thé à la menthe · grand', 'Mint tea · large', '5'] ] },
-    { id: 'fraiches', icon: 'i-cup', ar: 'مشروبات', fr: 'Boissons fraîches', en: 'Cold drinks', items: [
+    { id: 'fraiches', icon: 'i-cup', fr: 'Boissons fraîches', en: 'Cold drinks', items: [
       ['Canette', 'Can', '1,50', 'À partir de 1,50 € selon la boisson', 'From €1.50 depending on the drink'], ['Grande boisson', 'Large drink', '3'] ] }
   ];
   var TABS = [
@@ -282,7 +282,7 @@
     if (!$('menuGrid')) return;
     $('menuGrid').innerHTML = MENU.map(function (c, i) {
       return '<article class="cat reveal" data-cat="' + c.id + '" style="--d:' + ((i % 3) * 0.08) + 's">' +
-        '<h3><span class="glyph"><svg><use href="#' + c.icon + '"/></svg></span>' + esc(c[lang]) + '<span class="ar" lang="ar">' + c.ar + '</span></h3>' +
+        '<h3><span class="glyph"><svg><use href="#' + c.icon + '"/></svg></span>' + esc(c[lang]) + '</h3>' +
         (c.note ? '<p class="note">' + esc(c.note[lang]) + (c.order ? ' · <a data-wa-msg="wa.pastilla" href="https://wa.me/' + WA + '" target="_blank" rel="noopener">' + esc(t('menu.orderPastilla')) + '</a>' : '') + '</p>' : '') +
         '<ul>' + c.items.map(function (it) {
           var main = it[0], sub = (lang === 'en' && it[1] !== it[0] ? '<small>' + esc(it[1]) + '</small>' : '') + (it[3] ? '<small>' + esc(lang === 'en' ? (it[4] || it[3]) : it[3]) + '</small>' : '');
