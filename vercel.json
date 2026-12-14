@@ -1,4 +1,5 @@
 {
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/caisse/(.*)",
@@ -47,6 +48,32 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/src/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/menu",
+      "destination": "/carte",
+      "permanent": true
+    },
+    {
+      "source": "/reserver",
+      "destination": "/reservation",
+      "permanent": true
+    },
+    {
+      "source": "/apropos",
+      "destination": "/a-propos",
+      "permanent": true
     }
   ]
 }

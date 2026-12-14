@@ -1,0 +1,93 @@
+<!--{"page": "reservation", "path": "/reservation", "title": "Réserver une table — Saveurs du Maroc, Nîmes", "desc": "Réservez votre table chez Saveurs du Maroc, 13 rue de la République à Nîmes : remplissez le formulaire, nous confirmons sur WhatsApp. Ouvert 7j/7 de 7h à minuit.", "ld": false}-->
+  <!-- PAGE TITLE -->
+  <section class="page-hero" aria-labelledby="pageTitle">
+    <span class="glow r"></span><span class="glow g"></span>
+    <div class="wrap">
+      <p class="salam arabic reveal" lang="ar">مرحبا</p>
+      <h1 id="pageTitle" class="reveal" style="--d:.08s"><span data-i18n="pr.h1">Réserver</span> <span class="script" data-i18n="pr.h2">une table</span></h1>
+      <p class="lead reveal" style="--d:.16s" data-i18n="pr.lead">Choisissez le jour, l'heure et le nombre de personnes : nous confirmons rapidement sur WhatsApp.</p>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section id="reserver" class="reserve after-hero" aria-labelledby="resTitle">
+    <div class="wrap">
+      <div class="reserve-card reveal">
+        <div class="reserve-side">
+          <span class="eyebrow" data-i18n="res.eyebrow">Réservation</span>
+          <h2 id="resTitle"><span data-i18n="res.title1">Votre table</span> <span class="script" data-i18n="res.title2">vous attend</span></h2>
+          <p data-i18n="res.text">Réservez en quelques secondes : remplissez le formulaire, nous recevons votre demande sur WhatsApp et vous confirmons rapidement.</p>
+          <ol class="steps">
+            <li data-i18n="res.s1">Choisissez la date, l'heure et le nombre de convives</li>
+            <li data-i18n="res.s2">Envoyez le message pré-rempli sur WhatsApp</li>
+            <li data-i18n="res.s3">Nous confirmons votre table</li>
+          </ol>
+          <span class="big-ar" aria-hidden="true">مرحبا</span>
+        </div>
+        <form class="res" id="resForm" novalidate>
+          <div class="field full">
+            <label for="fName" data-i18n="f.name">Nom</label>
+            <input id="fName" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="fDate" data-i18n="f.date">Date</label>
+            <input id="fDate" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="fTime" data-i18n="f.time">Heure</label>
+            <select id="fTime" name="time" required></select>
+          </div>
+          <div class="field full">
+            <label id="gLbl" data-i18n="f.guests">Nombre de personnes</label>
+            <div class="guests" role="group" aria-labelledby="gLbl">
+              <button type="button" id="gMinus" aria-label="−">−</button>
+              <output id="gOut" aria-live="polite">2</output>
+              <button type="button" id="gPlus" aria-label="+">+</button>
+            </div>
+          </div>
+          <div class="field full">
+            <label for="fNote" data-i18n="f.note">Message (facultatif)</label>
+            <textarea id="fNote" name="note" data-i18n-ph="f.notePh" placeholder="Anniversaire, chaise bébé, allergies…"></textarea>
+          </div>
+          <p class="form-msg" id="formMsg" role="alert"></p>
+          <button class="btn btn-wa" type="submit"><svg><use href="#i-wa"/></svg><span data-i18n="f.submit">Envoyer ma réservation</span></button>
+          <p class="or-call"><span data-i18n="f.or">Ou écrivez-nous directement :</span> <a data-wa href="https://wa.me/33754096567" target="_blank" rel="noopener">+33 7 54 09 65 67</a> · <a href="tel:+33754096567" data-i18n="f.call">appeler</a></p>
+          <p class="or-call"><span data-i18n="f.order">Une commande à emporter ou une pastilla ?</span> <a href="/commander" data-i18n="f.orderLink">Commander</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section id="infos" aria-labelledby="infoTitle">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-i18n="info.eyebrow">Nous trouver</span>
+        <h2 id="infoTitle"><span data-i18n="info.title1">Au cœur de</span> <span class="script">Nîmes</span></h2>
+      </div>
+      <div class="info-grid">
+        <div class="info-cards">
+          <div class="info-card reveal">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+            <div><h3 data-i18n="info.hours">Horaires</h3><p class="hours">07:00 – 00:00</p><p data-i18n="info.days">Tous les jours, 7j/7</p></div>
+          </div>
+          <div class="info-card reveal" style="--d:.1s">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+            <div><h3 data-i18n="info.address">Adresse</h3><p>13 rue de la République<br>30900 Nîmes</p>
+              <a class="link" id="mapsLink" href="https://www.google.com/maps/place/Saveurs+du+maroc/@43.8315652,4.3574346,17z/data=!3m1!4b1!4m6!3m5!1s0x12b42d76d7df24b3:0xad72747fe9b96bd8!8m2!3d43.8315652!4d4.3574346!16s%2Fg%2F11zxp7_wdr" target="_blank" rel="noopener" data-i18n="info.route">Itinéraire →</a></div>
+          </div>
+          <div class="info-card reveal" style="--d:.2s">
+            <span class="ic"><svg><use href="#i-wa"/></svg></span>
+            <div><h3 data-i18n="info.book">Réservations</h3><p data-i18n="info.bookText">Sur WhatsApp ou par téléphone, pendant nos heures d'ouverture</p>
+              <a class="link" data-wa href="https://wa.me/33754096567" target="_blank" rel="noopener">+33 7 54 09 65 67</a></div>
+          </div>
+        </div>
+        <div class="map reveal" style="--d:.1s">
+          <iframe title="Saveurs du Maroc – Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?q=Saveurs%20du%20Maroc%2C%2013%20rue%20de%20la%20R%C3%A9publique%2C%2030900%20N%C3%AEmes&ll=43.8315652,4.3574346&z=17&output=embed"></iframe>
+          <div class="pin-card"><div><strong>Saveurs du Maroc</strong><span>13 rue de la République, Nîmes</span></div>
+            <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=43.8315652,4.3574346" target="_blank" rel="noopener" data-i18n="info.go">Y aller</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
