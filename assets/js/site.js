@@ -328,13 +328,6 @@
     applyLang();
   });
 
-  /* ------------------------------------------------ theme */
-  document.getElementById('themeBtn').addEventListener('click', function () {
-    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('sdm-theme', next); } catch (e) {}
-  });
-
   /* ------------------------------------------------ nav */
   var nav = document.getElementById('nav'), burger = document.getElementById('burger');
   function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 40); }

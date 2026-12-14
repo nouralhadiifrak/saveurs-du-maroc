@@ -17,13 +17,13 @@
 <link rel="preload" href="/assets/fonts/cinzel-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/great-vibes-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=d5151027">
+<link rel="stylesheet" href="/assets/css/site.css?v=bcb86411">
 <script>
-  /* apply saved theme / language before paint */
+  /* theme follows the device (light / dark); saved language applied before paint */
   (function () {
     var t, l;
-    try { t = localStorage.getItem('sdm-theme'); l = localStorage.getItem('sdm-lang'); } catch (e) {}
-    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try { localStorage.removeItem('sdm-theme'); l = localStorage.getItem('sdm-lang'); } catch (e) {}
+    t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     if (!l) l = (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr';
     document.documentElement.dataset.theme = t;
     document.documentElement.lang = l;
@@ -71,9 +71,8 @@
     </div>
   </div>
   <div class="wrap nav-row">
-    <a class="brand" href="/" aria-label="Saveurs du Maroc">
-      <img src="/assets/img/logo.webp" alt="" width="46" height="46">
-      <span class="brand-name">SAVEURS<small>du Maroc</small></span>
+    <a class="brand" href="/">
+      <img class="wordmark" src="/assets/img/logo-wordmark.webp" alt="Saveurs du Maroc" width="1040" height="88">
     </a>
     <ul class="nav-links" id="navLinks">
       <li><a href="/" data-nav="accueil" data-i18n="nav.home">Accueil</a></li>
@@ -85,10 +84,6 @@
     </ul>
     <div class="tools">
       <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="Changer de langue / Change language"><span><b>FR</b> / EN</span></button>
-      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Mode sombre / Dark mode">
-        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path d="M16.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor"/></svg>
-      </button>
       <button class="icon-btn burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="b1" d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
       </button>
@@ -170,6 +165,6 @@
   <svg><use href="#i-wa"/></svg><span class="lbl" data-i18n="fab">Réserver</span>
 </a>
 
-<script src="/assets/js/site.js?v=d5151027"></script>
+<script src="/assets/js/site.js?v=bcb86411"></script>
 </body>
 </html>
