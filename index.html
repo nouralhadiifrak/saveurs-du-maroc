@@ -377,17 +377,6 @@ section { position: relative; padding: clamp(72px, 10vw, 128px) 0; }
 .proof b { color: var(--gold-soft); font-weight: 600; }
 .proof .stars svg { width: 15px; height: 15px; }
 @media (max-width: 900px) { .proof { justify-content: center; } }
-/* ---------- highlights ---------- */
-.highlights { padding-block: clamp(36px, 5vw, 56px) 0; }
-.hl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.hl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 20px 18px; }
-.hl strong { display: block; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .04em; color: var(--green); margin-bottom: 4px; }
-[data-theme="dark"] .hl strong { color: var(--gold-soft); }
-.hl p { margin: 0; color: var(--ink-soft); font-size: .98rem; line-height: 1.45; }
-.hl .k { font-family: var(--font-kufi); font-weight: 600; color: var(--red); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
-[data-theme="dark"] .hl .k { color: var(--gold); }
-@media (max-width: 980px) { .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .hl-grid { gap: 10px; } .hl { padding: 14px 14px 12px; } .hl strong { font-size: 1rem; } .hl p { font-size: .9rem; } }
 .or-call + .or-call { margin-top: 6px; }
 .cat .dots { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-5px); min-width: 20px; }
 .cat .price { font-family: var(--font-kufi); font-weight: 600; color: var(--red); white-space: nowrap; }
@@ -648,22 +637,12 @@ footer small { color: var(--ink-soft); font-size: .85rem; }
   </section>
 
   <!-- MARQUEE -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Tajine</span><span class="arabic">طاجين</span><span>Couscous</span><span class="arabic">كسكس</span><span>Pastilla</span><span>Harira</span><span class="arabic">حريرة</span><span>Msemen</span><span data-i18n="marquee.tea">Thé à la menthe</span><span class="arabic">أتاي</span>
-      <span>Tajine</span><span class="arabic">طاجين</span><span>Couscous</span><span class="arabic">كسكس</span><span>Pastilla</span><span>Harira</span><span class="arabic">حريرة</span><span>Msemen</span><span data-i18n="marquee.tea">Thé à la menthe</span><span class="arabic">أتاي</span>
+  <div class="marquee" role="note" aria-label="Ouvert 7j/7 de 7h à minuit, viande halal, 8 formules petit-déjeuner, pastillas sur commande">
+    <div class="marquee-track" aria-hidden="true">
+      <span data-i18n="mq.1">Ouvert 7j/7 · de 7h à minuit</span><span data-i18n="mq.2">Viande 100 % halal</span><span class="arabic">حلال</span><span data-i18n="mq.3">8 formules petit-déjeuner</span><span data-i18n="mq.4">Pastillas sur commande · 1, 2 ou 4 pers.</span><span class="arabic">بسطيلة</span>
+      <span data-i18n="mq.1">Ouvert 7j/7 · de 7h à minuit</span><span data-i18n="mq.2">Viande 100 % halal</span><span class="arabic">حلال</span><span data-i18n="mq.3">8 formules petit-déjeuner</span><span data-i18n="mq.4">Pastillas sur commande · 1, 2 ou 4 pers.</span><span class="arabic">بسطيلة</span>
     </div>
   </div>
-
-  <!-- HIGHLIGHTS -->
-  <section class="highlights" aria-label="Pourquoi venir">
-    <div class="wrap hl-grid">
-      <div class="hl reveal"><span class="k" data-i18n="hl1.k">Tous les jours</span><strong data-i18n="hl1.t">De 7h à minuit</strong><p data-i18n="hl1.p">Petit-déjeuner, déjeuner et dîner, 7 jours sur 7.</p></div>
-      <div class="hl reveal" style="--d:.08s"><span class="k" data-i18n="hl2.k">Halal</span><strong data-i18n="hl2.t">Viande halal</strong><p data-i18n="hl2.p">Toutes nos viandes sont halal.</p></div>
-      <div class="hl reveal" style="--d:.16s"><span class="k" data-i18n="hl3.k">8 formules</span><strong data-i18n="hl3.t">Petits-déjeuners</strong><p data-i18n="hl3.p">Beldi, Fassi, Reghifa, Continental… avec thé, jus d'orange et eau.</p></div>
-      <div class="hl reveal" style="--d:.24s"><span class="k" data-i18n="hl4.k">Sur commande</span><strong data-i18n="hl4.t">Pastillas pour 1, 2 ou 4</strong><p data-i18n="hl4.p">Poulet ou poisson, à commander 24 h à l'avance.</p></div>
-    </div>
-  </section>
 
   <!-- SIGNATURE DISHES -->
   <section id="specialites" aria-labelledby="dishesTitle">
@@ -844,7 +823,6 @@ footer small { color: var(--ink-soft); font-size: .85rem; }
       'hero.lead': 'Tajines servis avec frites et pain maison, couscous le vendredi et le samedi, pastillas sur commande et petit-déjeuner marocain dès 7h. Viande halal, sur place ou à emporter.',
       'cta.book': 'Réserver sur WhatsApp', 'cta.menu': 'Voir la carte',
       'tea.title': 'Fait maison', 'tea.text': 'frites et pain maison', 'tea.ribbon': 'frites maison et ½ pain maison avec chaque tajine',
-      'marquee.tea': 'Thé à la menthe',
       'status.open': 'Ouvert maintenant · jusqu\'à 00:00', 'status.closed': 'Fermé · ouvre à 07:00',
       'dishes.eyebrow': 'Nos incontournables', 'dishes.title1': 'Les plats', 'dishes.title2': 'signature',
       'dishes.text': 'Nos tajines sont servis avec frites maison et ½ pain maison. Le couscous, c\'est le vendredi et le samedi.',
@@ -865,10 +843,7 @@ footer small { color: var(--ink-soft); font-size: .85rem; }
       'wa.quick': 'Bonjour Saveurs du Maroc ! Je souhaite réserver une table.',
       'bf.title': 'Petits-déjeuners', 'bf.sub': 'Nos formules du matin, servies dès 7h',
       'hero.reviews': '7 avis Google', 'hero.halal': 'Viande halal',
-      'hl1.k': 'Tous les jours', 'hl1.t': 'De 7h à minuit', 'hl1.p': 'Petit-déjeuner, déjeuner et dîner, 7 jours sur 7.',
-      'hl2.k': 'Halal', 'hl2.t': 'Viande halal', 'hl2.p': 'Toutes nos viandes sont halal.',
-      'hl3.k': '8 formules', 'hl3.t': 'Petits-déjeuners', 'hl3.p': 'Beldi, Fassi, Reghifa, Continental… avec thé, jus d\'orange et eau.',
-      'hl4.k': 'Sur commande', 'hl4.t': 'Pastillas pour 1, 2 ou 4', 'hl4.p': 'Poulet ou poisson, à commander 24 h à l\'avance.',
+      'mq.1': 'Ouvert 7j/7 · de 7h à minuit', 'mq.2': 'Viande 100 % halal', 'mq.3': '8 formules petit-déjeuner', 'mq.4': 'Pastillas sur commande · 1, 2 ou 4 pers.',
       'f.call': 'appeler', 'f.order': 'Une commande à emporter ou une pastilla ?', 'f.orderLink': 'Commander sur WhatsApp',
       'wa.order': 'Bonjour Saveurs du Maroc ! Je souhaite passer une commande à emporter :',
       'wa.pastilla': 'Bonjour Saveurs du Maroc ! Je souhaite commander une pastilla (poulet ou poisson, pour 1, 2 ou 4 personnes) pour le … à …h.',
@@ -882,7 +857,6 @@ footer small { color: var(--ink-soft); font-size: .85rem; }
       'hero.lead': 'Tajines with homemade fries and bread, couscous on Fridays and Saturdays, pastillas to order and Moroccan breakfast from 7am. Halal meat, eat in or take away.',
       'cta.book': 'Book on WhatsApp', 'cta.menu': 'See the menu',
       'tea.title': 'Homemade', 'tea.text': 'fries and bread', 'tea.ribbon': 'homemade fries and half a homemade loaf with every tajine',
-      'marquee.tea': 'Mint tea',
       'status.open': 'Open now · until midnight', 'status.closed': 'Closed · opens at 07:00',
       'dishes.eyebrow': 'Our must-tries', 'dishes.title1': 'Signature', 'dishes.title2': 'dishes',
       'dishes.text': 'Our tajines come with homemade fries and half a homemade loaf. Couscous is served on Fridays and Saturdays.',
@@ -903,10 +877,7 @@ footer small { color: var(--ink-soft); font-size: .85rem; }
       'wa.quick': 'Hello Saveurs du Maroc! I would like to book a table.',
       'bf.title': 'Breakfasts', 'bf.sub': 'Our morning set menus, served from 7am',
       'hero.reviews': '7 Google reviews', 'hero.halal': 'Halal meat',
-      'hl1.k': 'Every day', 'hl1.t': '7am to midnight', 'hl1.p': 'Breakfast, lunch and dinner, 7 days a week.',
-      'hl2.k': 'Halal', 'hl2.t': 'Halal meat', 'hl2.p': 'All our meat is halal.',
-      'hl3.k': '8 set menus', 'hl3.t': 'Breakfasts', 'hl3.p': 'Beldi, Fassi, Reghifa, Continental… with tea, orange juice and water.',
-      'hl4.k': 'To order', 'hl4.t': 'Pastillas for 1, 2 or 4', 'hl4.p': 'Chicken or fish, order 24 hours in advance.',
+      'mq.1': 'Open 7 days · 7am to midnight', 'mq.2': '100% halal meat', 'mq.3': '8 breakfast set menus', 'mq.4': 'Pastillas to order · for 1, 2 or 4',
       'f.call': 'call us', 'f.order': 'A takeaway order or a pastilla?', 'f.orderLink': 'Order on WhatsApp',
       'wa.order': 'Hello Saveurs du Maroc! I would like to place a takeaway order:',
       'wa.pastilla': 'Hello Saveurs du Maroc! I would like to order a pastilla (chicken or fish, for 2 or 4 people) for … at …',
