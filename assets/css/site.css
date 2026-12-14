@@ -501,7 +501,7 @@ form.res .btn { grid-column: 1 / -1; width: 100%; padding: 1.1em; font-size: 1re
 
 /* ---------- footer ---------- */
 footer { padding: 70px 0 110px; text-align: center; background: linear-gradient(180deg, transparent, rgba(15, 92, 67, .12)); border-top: 1px solid var(--line); }
-footer img { width: 150px; margin: 0 auto 12px; }
+footer .foot-logo { width: 200px; height: auto; margin: 0 auto 18px; }
 footer .ar { font-family: var(--font-arabic); font-size: 1.8rem; color: var(--gold-deep); margin: 0; }
 [data-theme="dark"] footer .ar { color: var(--gold); }
 footer p { color: var(--ink-soft); margin: .3em 0; }
@@ -525,7 +525,7 @@ footer small { color: var(--ink-soft); font-size: .85rem; }
 .wa-fab:hover { transform: translateY(-3px); }
 
 /* ---------- reveal on scroll ---------- */
-.reveal { opacity: 0; transform: translateY(34px); filter: blur(6px); transition: opacity 1s cubic-bezier(.2, .8, .2, 1), transform 1s cubic-bezier(.2, .8, .2, 1), filter 1s; transition-delay: var(--d, 0s); }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.25, .8, .3, 1), transform .8s cubic-bezier(.25, .8, .3, 1); transition-delay: var(--d, 0s); }
 .reveal.in { opacity: 1; transform: none; filter: none; }
 .no-js .reveal { opacity: 1; transform: none; filter: none; }
 
@@ -618,3 +618,8 @@ section.after-hero { padding-top: clamp(28px, 4vw, 48px); }
 
 /* menu bar: tighter links between tablet and desktop sizes */
 @media (max-width: 1150px) and (min-width: 901px) { .nav-links a { padding: .5em .55em; letter-spacing: .07em; font-size: .74rem; } .nav-links { gap: 2px; } }
+
+/* ---------- title animation (assets/js/motion.js): each word rises in its own mask ---------- */
+.tw { display: inline-block; overflow: hidden; vertical-align: top; padding: .14em 0 .16em; margin: -.14em 0 -.16em; }
+.tw__i { display: inline-block; transform-origin: 0 100%; will-change: transform; }
+.hero h1 .tw:has(.du) { display: block; }

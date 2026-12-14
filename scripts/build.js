@@ -17,6 +17,7 @@ const ld = read(path.join(src, 'ld.html'));
 const v = crypto.createHash('sha1')
   .update(read(path.join(root, 'assets/css/site.css')))
   .update(read(path.join(root, 'assets/js/site.js')))
+  .update(read(path.join(root, 'assets/js/motion.js')))
   .digest('hex').slice(0, 8);
 
 const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html'));
