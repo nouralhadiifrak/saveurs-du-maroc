@@ -276,11 +276,11 @@ a.tb-item:hover { color: var(--gold-soft); }
 }
 
 /* ---------- marquee ---------- */
-.marquee { padding: 0; background: linear-gradient(90deg, var(--green-deep), var(--green), var(--green-deep)); color: var(--gold-soft); overflow: hidden; border-block: 1px solid var(--gold); position: relative; z-index: 2; }
-.marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
-.marquee span { font-family: var(--font-display); font-size: clamp(1.1rem, 2.4vw, 1.5rem); letter-spacing: .12em; padding: .75em 1.2em; white-space: nowrap; display: inline-flex; align-items: center; gap: 1.2em; }
-.marquee span::after { content: "✦"; color: var(--gold); font-size: .7em; }
-.marquee .arabic { font-size: 1.1em; }
+.marquee { padding: 0; background: linear-gradient(90deg, var(--gold-deep), var(--gold-soft) 50%, var(--gold-deep)); overflow: hidden; position: relative; z-index: 2; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); }
+.marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.marquee .mq-item { display: inline-flex; align-items: center; white-space: nowrap; padding: .55em 0; }
+.marquee .mq-t { font-family: var(--font-display); font-weight: 700; font-size: clamp(.92rem, 1.5vw, 1.2rem); letter-spacing: .14em; text-transform: uppercase; color: #1c130c; padding: 0 1.6em; }
+.marquee .mq-s { font-family: var(--font-script); font-size: clamp(1.9rem, 3vw, 2.5rem); line-height: 1; color: var(--red-deep); padding: 0 .4em; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- signature dishes ---------- */
