@@ -12,6 +12,8 @@
   var RATING = { score: 4.6, count: 7 };
   /* Reviews copied from Google: { name, stars (1-5), date, text }. The section shows only the buttons while empty. */
   var REVIEWS = [
+    { name: 'Nouralhadi Ifrak', stars: 5, date: { fr: 'Octobre 2026', en: 'October 2026' },
+      text: 'Cuisine marocaine authentique et produits de qualité. Le tajine est excellent et le thé à la menthe parfait pour finir le repas. Service rapide et personnel très agréable. Une valeur sûre\u00a0👏\u2060👏' },
     { name: 'Zakaria Kebir', stars: 5, date: { fr: 'Septembre 2026', en: 'September 2026' },
       text: 'Très bonne découverte. Je recommande vivement.' },
     { name: 'Rouchdi Fakir', stars: 5, date: { fr: 'Septembre 2026', en: 'September 2026' }, text: '' }
