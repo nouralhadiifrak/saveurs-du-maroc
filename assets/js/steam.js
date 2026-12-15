@@ -22,8 +22,8 @@
   (function () {
     var p = puff.getContext('2d');
     var g = p.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,248,236,.55)');
-    g.addColorStop(.45, 'rgba(255,246,232,.22)');
+    g.addColorStop(0, 'rgba(255,250,240,.8)');
+    g.addColorStop(.45, 'rgba(255,248,236,.34)');
     g.addColorStop(1, 'rgba(255,244,228,0)');
     p.fillStyle = g; p.fillRect(0, 0, 128, 128);
   })();
@@ -49,18 +49,18 @@
       x: map.ox + (SRC.x1 + Math.random() * (SRC.x2 - SRC.x1)) * s,
       y: map.oy + SRC.y * s,
       vy: (34 + Math.random() * 26) * s * 1.5,
-      size: (40 + Math.random() * 40) * s * 1.5,
+      size: (46 + Math.random() * 46) * s * 1.5,
       grow: (34 + Math.random() * 30) * s * 1.5,
       sway: (14 + Math.random() * 22) * s * 1.5,
       drift: (Math.random() - .65) * 10 * s * 1.5,
       f: .6 + Math.random() * .9, ph: Math.random() * 6.28,
-      a: .11 + Math.random() * .1, age: 0, life: 4.2 + Math.random() * 2.6
+      a: .22 + Math.random() * .16, age: 0, life: 4.2 + Math.random() * 2.6
     });
   }
   function frame(t) {
     if (!running) return;
     var dt = Math.min((t - (last || t)) / 1000, .05); last = t;
-    acc += dt * 11;
+    acc += dt * 16;
     while (acc > 1) { spawn(); acc--; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
