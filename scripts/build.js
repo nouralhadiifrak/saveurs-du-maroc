@@ -18,6 +18,7 @@ const v = crypto.createHash('sha1')
   .update(read(path.join(root, 'assets/css/site.css')))
   .update(read(path.join(root, 'assets/js/site.js')))
   .update(read(path.join(root, 'assets/js/motion.js')))
+  .update(read(path.join(root, 'assets/js/steam.js')))
   .digest('hex').slice(0, 8);
 
 const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html'));
@@ -26,7 +27,7 @@ for (const f of pages) {
   const m = raw.match(/^<!--(\{[\s\S]*?\})-->\n/);
   if (!m) throw new Error('settings comment missing in ' + f);
   const meta = JSON.parse(m[1]);
-  const body = raw.slice(m[0].length).replace(/\s+$/, '');
+  const body = raw.slice(m[0].length).replace(/\s+$/, '').replace(/\{\{V\}\}/g, () => v);
   const html = layout
     .replace(/\{\{TITLE\}\}/g, () => esc(meta.title))
     .replace(/\{\{DESC\}\}/g, () => esc(meta.desc))

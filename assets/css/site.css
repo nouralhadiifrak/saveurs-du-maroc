@@ -207,6 +207,7 @@ a.tb-item:hover { color: var(--gold-soft); }
   position: relative; min-height: 100svh; padding: 150px 0 90px; display: grid; align-items: center; overflow: hidden; color: #f6e8cc;
   background: #0b0806; isolation: isolate;
 }
+.hero-steam { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
 .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; z-index: -2; }
 /* left shade for the text + bottom fade into the page; ::before so the content (later in tree order) paints above it */
 .hero::after {
