@@ -252,7 +252,6 @@ a.tb-item:hover { color: var(--gold-soft); }
   .hero-btn { flex: 1 1 0; justify-content: center; padding: .9em .6em; font-size: .8rem; gap: .5em; white-space: nowrap; }
   .hero-btn svg { width: 17px; height: 17px; }
 }
-}
 
 /* ---------- marquee ---------- */
 .marquee { padding: 0; background: linear-gradient(90deg, var(--gold-deep), var(--gold-soft) 50%, var(--gold-deep)); overflow: hidden; position: relative; z-index: 2; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); }
