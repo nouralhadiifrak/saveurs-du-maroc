@@ -107,5 +107,22 @@
   window.addEventListener('load', function () { ScrollTrigger.refresh(); setTimeout(revealVisible, 1800); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
 
+  /* phones: the signature dishes slide to the left as you scroll down, the row held in place until the 4th dish is in view */
+  var dishes = document.getElementById('dishes');
+  if (dishes && gsap.matchMedia) {
+    gsap.matchMedia().add('(max-width: 520px)', function () {
+      dishes.classList.add('is-pinned');
+      var dist = function () { return Math.max(0, dishes.scrollWidth - dishes.clientWidth); };
+      var tw = gsap.to(dishes, {
+        x: function () { return -dist(); }, ease: 'none',
+        scrollTrigger: {
+          trigger: dishes, start: 'center 52%', end: function () { return '+=' + dist() * 1.1; },
+          pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1
+        }
+      });
+      return function () { dishes.classList.remove('is-pinned'); gsap.set(dishes, { clearProps: 'transform' }); };
+    });
+  }
+
   window.SdmMotion = { lenis: lenis };
 })();
