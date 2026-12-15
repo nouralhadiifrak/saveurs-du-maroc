@@ -8,7 +8,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var NW = 2016, NH = 1134;               // photo size
-  var SRC = { x1: 1330, x2: 1500, y: 640 }; // where the steam leaves the dish (photo pixels)
+  var SRC = { x1: 1150, x2: 1720, y: 640 }; // where the steam leaves the dish (photo pixels)
 
   var cv = document.createElement('canvas');
   cv.className = 'hero-steam';
@@ -52,12 +52,12 @@
       x: map.ox + (SRC.x1 + 15 + Math.random() * (SRC.x2 - SRC.x1 - 30)) * map.s,
       y: map.oy + SRC.y * map.s,
       len: (260 + Math.random() * 120) * s,
-      amp: (16 + Math.random() * 16) * s,
+      amp: (26 + Math.random() * 24) * s,
       k: (2 * Math.PI) / ((110 + Math.random() * 60) * s),
       w: 1.6 + Math.random() * 1.2, ph: Math.random() * 6.28,
-      lean: (Math.random() - .6) * .25,
-      width: (5 + Math.random() * 5) * s,
-      a: .22 + Math.random() * .12, age: 0, life: 5 + Math.random() * 3
+      lean: (Math.random() - .5) * .55,
+      width: (7 + Math.random() * 7) * s,
+      a: .28 + Math.random() * .14, age: 0, life: 5 + Math.random() * 3
     });
   }
   function drawWisp(p, dt) {
@@ -89,23 +89,23 @@
       x: map.ox + (SRC.x1 + Math.random() * (SRC.x2 - SRC.x1)) * s,
       y: map.oy + SRC.y * s,
       vy: (34 + Math.random() * 26) * s * 1.5,
-      size: (40 + Math.random() * 40) * s * 1.5,
+      size: (60 + Math.random() * 60) * s * 1.5,
       grow: (34 + Math.random() * 30) * s * 1.5,
-      sway: (14 + Math.random() * 22) * s * 1.5,
+      sway: (22 + Math.random() * 30) * s * 1.5,
       drift: (Math.random() - .65) * 10 * s * 1.5,
       f: .6 + Math.random() * .9, ph: Math.random() * 6.28,
-      a: .11 + Math.random() * .1, age: 0, life: 4.2 + Math.random() * 2.6
+      a: .14 + Math.random() * .1, age: 0, life: 4.2 + Math.random() * 2.6
     });
   }
   function frame(t) {
     if (!running) return;
     var dt = Math.min((t - (last || t)) / 1000, .05); last = t;
-    acc += dt * 11;
+    acc += dt * 16;
     while (acc > 1) { spawn(); acc--; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'screen';
-    clock += dt; wacc += dt * 1;
+    clock += dt; wacc += dt * 1.7;
     while (wacc > 1) { spawnWisp(); wacc--; }
     if (blur) ctx.filter = blur;
     for (var j = wisps.length - 1; j >= 0; j--) {
