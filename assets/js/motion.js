@@ -107,21 +107,43 @@
   window.addEventListener('load', function () { ScrollTrigger.refresh(); setTimeout(revealVisible, 1800); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
 
-  /* phones: the signature dishes slide to the left as you scroll down, the row held in place until the 4th dish is in view */
+  /* phones: the signature dishes slide to the left as you scroll down.
+     The row is held by CSS position: sticky (smooth on phones, no jump when the address bar hides);
+     the scroll only drives the sideways move. */
   var dishes = document.getElementById('dishes');
   if (dishes && gsap.matchMedia) {
     gsap.matchMedia().add('(max-width: 520px)', function () {
+      var outer = document.createElement('div'), sticky = document.createElement('div');
+      outer.className = 'dishes-scroll'; sticky.className = 'dishes-sticky';
+      dishes.parentNode.insertBefore(outer, dishes);
+      outer.appendChild(sticky); sticky.appendChild(dishes);
       dishes.classList.add('is-pinned');
-      var dist = function () { return Math.max(0, dishes.scrollWidth - dishes.clientWidth); };
-      var tw = gsap.to(dishes, {
-        x: function () { return -dist(); }, ease: 'none',
+      var dist = 0, rowH = 0;
+      function measure() {
+        dist = Math.max(0, dishes.scrollWidth - dishes.clientWidth);
+        rowH = dishes.offsetHeight;
+        outer.style.setProperty('--rowh', rowH + 'px');
+        outer.style.height = (rowH + dist) + 'px';
+      }
+      measure();
+      function topPx() { return parseFloat(getComputedStyle(sticky).top) || 0; }
+      var tw = gsap.fromTo(dishes, { x: 0 }, {
+        x: function () { return -dist; }, ease: 'none',
         scrollTrigger: {
-          trigger: dishes, start: 'center 52%', end: function () { return '+=' + dist() * 1.1; },
-          pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1
+          trigger: outer, scrub: true, invalidateOnRefresh: true,
+          start: function () { return 'top ' + topPx(); },
+          end: function () { return 'bottom ' + (topPx() + rowH); },
+          onRefreshInit: measure
         }
       });
-      return function () { dishes.classList.remove('is-pinned'); gsap.set(dishes, { clearProps: 'transform' }); };
+      return function () {
+        tw.scrollTrigger && tw.scrollTrigger.kill(); tw.kill();
+        outer.parentNode.insertBefore(dishes, outer); outer.remove();
+        dishes.classList.remove('is-pinned'); gsap.set(dishes, { clearProps: 'transform' });
+      };
     });
+    // the phone address bar showing/hiding must not re-layout everything mid-scroll
+    ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   window.SdmMotion = { lenis: lenis };

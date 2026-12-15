@@ -281,7 +281,9 @@ a.tb-item:hover { color: var(--gold-soft); }
   .dishes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 16px 20px; margin: 0 -16px; scrollbar-width: none; }
   .dishes::-webkit-scrollbar { display: none; }
   .dish { scroll-snap-align: center; }
-  .dishes.is-pinned { overflow: visible; scroll-snap-type: none; }
+  .dishes.is-pinned { overflow: visible; scroll-snap-type: none; margin: 0; }
+  .dishes-scroll { position: relative; }
+  .dishes-sticky { overflow: hidden; margin: 0 -16px; position: sticky; top: max(84px, calc(50svh - var(--rowh, 480px) / 2 + 30px)); }
   .dishes.is-pinned .dish.reveal { opacity: 1; transform: none; }
 }
 
