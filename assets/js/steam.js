@@ -57,7 +57,7 @@
       w: 1.6 + Math.random() * 1.2, ph: Math.random() * 6.28,
       lean: (Math.random() - .6) * .25,
       width: (5 + Math.random() * 5) * s,
-      a: .16 + Math.random() * .1, age: 0, life: 5 + Math.random() * 3
+      a: .22 + Math.random() * .12, age: 0, life: 5 + Math.random() * 3
     });
   }
   function drawWisp(p, dt) {
@@ -105,7 +105,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'screen';
-    clock += dt; wacc += dt * .75;
+    clock += dt; wacc += dt * 1;
     while (wacc > 1) { spawnWisp(); wacc--; }
     if (blur) ctx.filter = blur;
     for (var j = wisps.length - 1; j >= 0; j--) {
