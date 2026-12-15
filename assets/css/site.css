@@ -233,6 +233,17 @@ a.tb-item:hover { color: var(--gold-soft); }
 .hero-btn { border-radius: 12px; padding: .95em 1.9em; outline: 1px solid rgba(227, 199, 126, .75); outline-offset: 4px; }
 .hero-btn:hover { outline-color: var(--gold-soft); }
 .hero-btn svg { width: 20px; height: 20px; }
+/* animated icons of the hero buttons (own drawings): a phone whose fork and knife cross, a cloche that lifts */
+.hero-btn .ai { width: 28px; height: 28px; overflow: visible; flex: none; --ai-bg: var(--b); }
+.btn-uber .ai-acc { stroke: #fff; }
+.hero-btn:not(.btn-uber) .ai-acc { stroke: var(--gold-soft); }
+.ai-fork, .ai-knife { transform-box: fill-box; transform-origin: 50% 100%; animation: aiFork 3s cubic-bezier(.5, 0, .3, 1) infinite; }
+.ai-knife { animation-name: aiKnife; }
+@keyframes aiFork { 0%, 18%, 86%, 100% { transform: none; } 32% { transform: translateX(2.6px) rotate(16deg); } 46% { transform: rotate(-14deg); } 60% { transform: translateX(2.6px) rotate(16deg); } 74% { transform: rotate(-6deg); } }
+@keyframes aiKnife { 0%, 18%, 86%, 100% { transform: none; } 32% { transform: translateX(-2.6px) rotate(-16deg); } 46% { transform: rotate(14deg); } 60% { transform: translateX(-2.6px) rotate(-16deg); } 74% { transform: rotate(6deg); } }
+.ai-lid { transform-box: fill-box; transform-origin: 100% 100%; animation: aiLid 3s cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: .4s; }
+@keyframes aiLid { 0%, 12%, 88%, 100% { transform: none; } 26% { transform: rotate(38deg); } 32%, 66% { transform: rotate(32deg); } 80% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .ai-fork, .ai-knife, .ai-lid { animation: none; } }
 .status {
   display: inline-flex; align-items: center; gap: .6em; margin-top: 1.6em; padding: .45em 1em; border-radius: 999px;
   background: rgba(255, 255, 255, .06); border: 1px solid rgba(201, 162, 74, .35); font-family: var(--font-kufi); font-size: .85rem; letter-spacing: .06em;
