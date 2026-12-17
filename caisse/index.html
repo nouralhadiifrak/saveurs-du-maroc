@@ -390,22 +390,34 @@ const printMode=()=>S.settings.printMode||'epson';
 const printerIp=()=>(S.settings.printerIp||'192.168.1.172').trim();
 const printHint=()=>printMode()==='star'?'<p class="hint">Impression sur l’imprimante Star via l’app Star PassPRNT. Réglage : Réglages › Restaurant et ticket.</p>':printMode()==='epson'?'<p class="hint">Impression sur l’imprimante Epson ('+esc(printerIp())+'). Réglage : Réglages › Restaurant et ticket.</p>':'';
 const STAR_CSS='*{box-sizing:border-box}body{margin:0;width:576px;background:#fff;color:#000;font:24px/1.35 "Courier New",Courier,monospace}.tk{width:576px;padding:0 6px}.tk hr{border:0;border-top:2px dashed #000;margin:10px 0}.tc{text-align:center}.tn{font-size:32px;font-weight:700}.tr{display:flex;justify-content:space-between;gap:12px}.tr span:last-child{white-space:nowrap}.tr.big{font-weight:700;font-size:32px}.tk small{font-size:21px}.tv{width:100%;border-collapse:collapse;font-size:22px}.tv th,.tv td{text-align:right;padding:0;font-weight:400}.tv th:first-child,.tv td:first-child{text-align:left}.dup{font-weight:700;margin:6px 0}.hash{font-size:18px;margin-top:6px;word-break:break-all}.kl{font-size:32px;padding:4px 0}';
-/* ticket HTML -> image noir et blanc 576 points de large (80 mm) */
+/* ticket HTML -> image noir et blanc 576 points de large (80 mm).
+   Le ticket est mis en page par le navigateur (hors écran, avec STAR_CSS), puis chaque mot et chaque trait
+   est redessiné sur un canvas à sa position : marche sur Chrome, Safari et Firefox. */
 async function ticketBitmap(html){
- const W=576,H=6000,css=STAR_CSS.replace(/(^|\})body\{/,'$1.root{');
- const d=document.implementation.createHTMLDocument('');d.body.innerHTML='<div class="root">'+html+'</div>';
- const xhtml=new XMLSerializer().serializeToString(d.body.firstChild).replace('<div ','<div xmlns="http://www.w3.org/1999/xhtml" ');
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><style xmlns="http://www.w3.org/1999/xhtml">'+css.replace(/</g,'&lt;')+'</style>'+xhtml+'</foreignObject></svg>';
- const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
- await img.decode();
+ const W=576;
+ const css=STAR_CSS.replace(/(^|\})\s*([^{}]+)\{/g,(m,p,sel)=>p+sel.split(',').map(x=>{x=x.trim();return x==='body'?'.eprt':'.eprt '+x}).join(',')+'{');
+ const box=document.createElement('div');box.className='eprt';
+ box.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px;pointer-events:none;visibility:visible';
+ box.innerHTML='<style>'+css+'.eprt .tk{font:24px/1.35 "Courier New",Courier,monospace;background:#fff;color:#000}</style>'+html;document.body.appendChild(box);
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const R0=box.getBoundingClientRect(),H=Math.ceil(box.scrollHeight)+16;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
- cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(img,0,0);
- const px=cx.getImageData(0,0,W,H).data;
- let last=0;for(let y=H-1;y>=0&&!last;y--)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(px[i]*.3+px[i+1]*.59+px[i+2]*.11<150){last=y+1;break}}
- const h=Math.max(8,last+8),bw=W/8,bytes=new Uint8Array(bw*h);
- for(let y=0;y<h;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(px[i]*.3+px[i+1]*.59+px[i+2]*.11<150)bytes[y*bw+(x>>3)]|=0x80>>(x&7)}
+ cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.fillStyle='#000';cx.strokeStyle='#000';cx.textBaseline='middle';
+ // traits (hr)
+ box.querySelectorAll('hr').forEach(hr=>{const r=hr.getBoundingClientRect(),y=Math.round(r.top-R0.top)+1;cx.lineWidth=2;cx.setLineDash([8,6]);cx.beginPath();cx.moveTo(r.left-R0.left,y);cx.lineTo(r.right-R0.left,y);cx.stroke();cx.setLineDash([])});
+ // texte, mot par mot
+ const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.nodeName==='STYLE'||!n.nodeValue.trim()?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ const rg=document.createRange();let n;
+ while((n=tw.nextNode())){
+  const cs=getComputedStyle(n.parentNode);cx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const re=/\S+/g,t=n.nodeValue;let m;
+  while((m=re.exec(t))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const rs=rg.getClientRects();if(!rs.length)continue;const r=rs[0];cx.fillText(m[0],r.left-R0.left,r.top-R0.top+r.height/2)}
+ }
+ box.remove();
+ const px=cx.getImageData(0,0,W,H).data,bw=W/8,bytes=new Uint8Array(bw*H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(px[i]*.3+px[i+1]*.59+px[i+2]*.11<150)bytes[y*bw+(x>>3)]|=0x80>>(x&7)}
  let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
- return {w:W,h,b64:btoa(bin)};
+ return {w:W,h:H,b64:btoa(bin)};
 }
 async function epsonPrint(html){
  const b=await ticketBitmap(html);
@@ -422,7 +434,7 @@ async function epsonPrint(html){
    throw new Error(code==='EPTR_COVER_OPEN'?'capot ouvert':code==='EPTR_REC_EMPTY'?'plus de papier':code);
   }catch(e){lastErr=e}
  }
- throw lastErr;
+ throw new Error('Connexion impossible à l’imprimante ('+(lastErr&&lastErr.message||'')+')');
 }
 function epsonHelp(err){
  const ip=esc(printerIp());
