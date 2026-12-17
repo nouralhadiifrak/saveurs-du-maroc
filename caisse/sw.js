@@ -1,6 +1,6 @@
 // Caisse Saveurs du Maroc : garde la caisse utilisable sans Internet.
-const CACHE = 'sdm-caisse-v2';
-const SHELL = ['/caisse/', '/caisse/vendor/supabase-js-2.120.0.js', '/caisse/manifest.webmanifest', '/assets/img/icon-192.png', '/assets/img/logo-saveurs.webp'];
+const CACHE = 'sdm-caisse-v3';
+const SHELL = ['/caisse/', '/caisse/vendor/supabase-js-2.120.0.js', '/caisse/vendor/print-bridge.js', '/caisse/manifest.webmanifest', '/assets/img/icon-192.png', '/assets/img/logo-saveurs.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

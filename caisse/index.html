@@ -236,6 +236,7 @@ table.list{width:100%;border-collapse:collapse;font-size:15px}
 <div id="toast" role="status"></div>
 <div id="print"></div>
 <script src="/caisse/vendor/supabase-js-2.120.0.js"></script>
+<script src="/caisse/vendor/print-bridge.js"></script>
 <script>
 {
 /* ---------- Outils ---------- */
@@ -383,9 +384,63 @@ function requirePatron(fn,why){
 }
 /* Impression : Star mC-Print3 via l'app Android « Star PassPRNT » (gratuite), sinon impression du navigateur */
 const printMode=()=>S.settings.printMode||(/Android/i.test(navigator.userAgent)?'star':'browser');
-const printHint=()=>printMode()==='star'?'<p class="hint">Impression sur l’imprimante Star via l’app Star PassPRNT. Réglage : Réglages › Restaurant et ticket.</p>':'';
+const printHint=()=>printMode()==='star'?'<p class="hint">Impression sur l’imprimante Star via l’app Star PassPRNT. Réglage : Réglages › Restaurant et ticket.</p>':printMode()==='bridge'?'<p class="hint">Impression directe via l’application Print Bridge. Réglage : Réglages › Restaurant et ticket.</p>':'';
 const STAR_CSS='*{box-sizing:border-box}body{margin:0;width:576px;background:#fff;color:#000;font:24px/1.35 "Courier New",Courier,monospace}.tk{width:576px;padding:0 6px}.tk hr{border:0;border-top:2px dashed #000;margin:10px 0}.tc{text-align:center}.tn{font-size:32px;font-weight:700}.tr{display:flex;justify-content:space-between;gap:12px}.tr span:last-child{white-space:nowrap}.tr.big{font-weight:700;font-size:32px}.tk small{font-size:21px}.tv{width:100%;border-collapse:collapse;font-size:22px}.tv th,.tv td{text-align:right;padding:0;font-weight:400}.tv th:first-child,.tv td:first-child{text-align:left}.dup{font-weight:700;margin:6px 0}.hash{font-size:18px;margin-top:6px;word-break:break-all}.kl{font-size:32px;padding:4px 0}';
+/* Impression directe via l'application « Universal Print Bridge » (Windows ou Android), sans fenêtre d'impression.
+   Le ticket HTML est converti en reçu texte : la même mise en page sur toutes les imprimantes. */
+let bridge=null;
+const getBridge=()=>bridge||(bridge=new PrintBridge({appName:'Caisse '+(S.settings.name||'Saveurs du Maroc')}));
+function htmlSegs(el){
+ const out=[];let cur={t:'',b:false,big:false};
+ const flush=()=>{const t=cur.t.replace(/\s+/g,' ').trim();if(t)out.push({...cur,t});cur={t:'',b:false,big:false}};
+ const walk=n=>{for(const c of n.childNodes){
+  if(c.nodeType===3)cur.t+=c.data;
+  else if(c.nodeName==='BR')flush();
+  else if(c.nodeType===1){if(c.matches('.tn'))cur.big=true;if(c.nodeName==='B'||c.matches('.tn'))cur.b=true;walk(c)}
+ }};
+ walk(el);flush();return out;
+}
+function htmlToReceipt(html){
+ const doc=new DOMParser().parseFromString(html.replace(/\u2212/g,'-'),'text/html'),tk=doc.querySelector('.tk')||doc.body,content=[];
+ const txt=el=>el.textContent.replace(/\s+/g,' ').trim();
+ for(const el of tk.children){
+  if(el.nodeName==='HR'){content.push({type:'divider'});continue}
+  if(el.matches('.tr')){
+   const [l,r]=el.children,ls=l?htmlSegs(l):[];
+   content.push({type:'row',left:ls[0]?.t||'',right:r?txt(r):'',bold:el.matches('.big')});
+   for(const x of ls.slice(1))content.push({type:'text',text:'  › '+x.t});
+   continue;
+  }
+  if(el.nodeName==='TABLE'){
+   for(const tr of [...el.rows].slice(1)){
+    const c=[...tr.cells].map(txt);
+    content.push({type:'row',left:'TVA '+c[0],right:'TTC '+c[3]},{type:'row',left:'  HT '+c[1],right:'TVA '+c[2]});
+   }
+   continue;
+  }
+  const center=el.matches('.tc'),strong=el.matches('.dup');
+  htmlSegs(el).forEach((x,i)=>content.push({type:'text',text:x.t,align:center?'center':'left',bold:x.b||strong||(el.matches('.kl')&&i===0),size:x.big||(el.matches('.kl')&&i===0)?'large':'normal'}));
+ }
+ content.push({type:'feed',lines:1});
+ return {content,options:{cut:true}};
+}
+const BRIDGE_FR={
+ BRIDGE_NOT_RUNNING:'L’application Print Bridge n’est pas ouverte sur cet appareil. Ouvrez-la, puis réessayez.',
+ PAIRING_DENIED:'L’autorisation d’imprimer a été refusée. Réessayez, puis appuyez sur « Allow » (Autoriser) dans Print Bridge.',
+ PAIRING_TIMEOUT:'Personne n’a répondu à la demande d’autorisation. Réessayez, puis appuyez sur « Allow » (Autoriser) dans Print Bridge.',
+ NO_RECEIPT_PRINTER:'Aucune imprimante n’est choisie dans Print Bridge. Ouvrez Print Bridge et choisissez l’imprimante des tickets.',
+ PRINTER_NOT_CONFIGURED:'Aucune imprimante n’est choisie dans Print Bridge. Ouvrez Print Bridge et choisissez l’imprimante des tickets.',
+ TIMEOUT:'Print Bridge n’a pas répondu à temps. Vérifiez l’imprimante, puis réessayez.',
+};
+function bridgePrint(){
+ toast('Impression…');
+ getBridge().print(htmlToReceipt(printHtml)).then(()=>toast('Ticket imprimé ✓'),e=>{
+  const fr=BRIDGE_FR[e.code]||'L’imprimante n’a pas pu imprimer. Vérifiez qu’elle est allumée, qu’il y a du papier et que le capot est fermé.';
+  modal(`<h3>Impression impossible</h3><p>${esc(fr)}</p>${BRIDGE_FR[e.code]?'':`<p class="hint">Détail : ${esc(e.message)}</p>`}<div class="mact"><button class="btn ghost" data-act="close">Fermer</button><button class="btn green" data-act="print">Réessayer</button></div>`);
+ });
+}
 function doPrint(){
+ if(printMode()==='bridge')return bridgePrint();
  if(printMode()==='star'){
   const html='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+STAR_CSS+'</style></head><body>'+printHtml+'</body></html>';
   location.href='starpassprnt://v1/print/nopreview?back='+encodeURIComponent(location.href.split('#')[0])+'&size=3&cut=partial&html='+encodeURIComponent(html);
@@ -573,7 +628,7 @@ function vRapports(){
 const rTabs=()=>`<div class="seg" style="max-width:480px;margin-bottom:16px"><button class="${rTab==='x'?'on':''}" data-act="rTab" data-v="x">Journée en cours (X / Z)</button><button class="${rTab==='stats'?'on':''}" data-act="rTab" data-v="stats">Statistiques</button></div>`;
 function vReglages(){
  const st=S.settings,tabs=[['resto','Restaurant et ticket'],['menu','Menu et prix'],['acces','Codes d’accès'],['cloud','En ligne'],['data','Données']];let b='';
- if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">TVA<select class="field" data-ch="set" data-k="vatMode"><option value="20" ${vatMode()==='20'?'selected':''}>20 % sur tout</option><option value="resto" ${vatMode()==='resto'?'selected':''}>Taux restauration (10 % sur place)</option><option value="none" ${vatMode()==='none'?'selected':''}>Pas de TVA (franchise en base)</option></select></label><label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
+ if(setTab==='resto')b=`<div class="form">${[['name','Nom'],['addr1','Adresse'],['addr2','Code postal et ville'],['phone','Téléphone'],['siret','SIRET'],['tvaNum','N° TVA intracommunautaire'],['footer','Message en bas du ticket']].map(([k,l])=>`<label class="f">${l}<input class="field" data-ch="set" data-k="${k}" value="${esc(st[k])}"></label>`).join('')}<label class="f">TVA<select class="field" data-ch="set" data-k="vatMode"><option value="20" ${vatMode()==='20'?'selected':''}>20 % sur tout</option><option value="resto" ${vatMode()==='resto'?'selected':''}>Taux restauration (10 % sur place)</option><option value="none" ${vatMode()==='none'?'selected':''}>Pas de TVA (franchise en base)</option></select></label><label class="f">Imprimante<select class="field" data-ch="set" data-k="printMode"><option value="star" ${printMode()==='star'?'selected':''}>Star mC-Print3 (app Star PassPRNT)</option><option value="bridge" ${printMode()==='bridge'?'selected':''}>Print Bridge (impression directe, Windows ou Android)</option><option value="browser" ${printMode()==='browser'?'selected':''}>Impression du navigateur</option></select></label><label class="f">Nombre de tables<input class="field" type="number" min="1" max="60" data-ch="set" data-k="tables" value="${st.tables}"></label></div><p class="note">Le SIRET et le numéro de TVA sont obligatoires sur les tickets en France. Ils s’impriment dès qu’ils sont remplis.</p>`;
  if(setTab==='menu'){const ps=S.products.filter(p=>p.cat===menuCat);
   b=`<div class="quick" style="margin:0 0 14px">${S.cats.map(c=>`<button class="chip ${c.id===menuCat?'on':''}" data-act="mcat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
   <div style="max-width:860px"><div class="mrow h"><span>Produit</span><span>Prix TTC</span><span>TVA à emporter</span><span>Actif</span></div>${ps.map(p=>`<div class="mrow"><input class="field" data-ch="pname" data-v="${p.id}" value="${esc(p.name)}" aria-label="Nom"><input class="field" inputmode="decimal" data-ch="pprice" data-v="${p.id}" value="${(p.price/100).toFixed(2).replace('.',',')}" aria-label="Prix"><select class="field" data-ch="pvat" data-v="${p.id}" aria-label="TVA à emporter">${[10,5.5,20].map(r=>`<option value="${r}" ${p.vatE===r?'selected':''}>${String(r).replace('.',',')} %</option>`).join('')}</select><input type="checkbox" data-ch="pact" data-v="${p.id}" ${p.active?'checked':''} aria-label="Actif"></div>`).join('')}
